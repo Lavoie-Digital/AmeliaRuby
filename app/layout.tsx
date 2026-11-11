@@ -17,11 +17,11 @@ const SITE_URL = "https://ameliaruby.com";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Amélia Ruby — Maison de haute maroquinerie artisanale | Montréal",
+    default: "Amélia Ruby — L'élégance intemporelle | Sacs à main, Montréal",
     template: "%s — Amélia Ruby",
   },
   description:
-    "Amélia Ruby est une maison de haute maroquinerie artisanale basée à Montréal. Sacs à main, pochettes et créations sur mesure en cuir, conçus à la main. Chaque pièce est inspirée par l'histoire d'une femme.",
+    "Amélia Ruby est une marque québécoise de sacs à main basée à Montréal. Des collections soigneusement sélectionnées, des modèles personnalisés et des finitions soignées, pour une élégance intemporelle.",
   applicationName: "Amélia Ruby",
   authors: [{ name: "Amélia Ruby", url: SITE_URL }],
   creator: "Amélia Ruby",
@@ -31,21 +31,18 @@ export const metadata: Metadata = {
     "Amélia Ruby",
     "Amelia Ruby",
     "maroquinerie Montréal",
-    "sac à main artisanal",
+    "sac à main Montréal",
     "sac en cuir Québec",
     "haute maroquinerie",
     "sac sur mesure",
-    "créatrice maroquinerie",
-    "atelier cuir Montréal",
     "sac de luxe canadien",
-    "créateur sac main Canada",
+    "marque québécoise sac à main",
     "pochette cuir Montréal",
     "sac AR",
-    "maison artisanale",
     "luxe abordable",
   ],
   category: "fashion",
-  classification: "Luxury leather goods, handcrafted handbags",
+  classification: "Handbags and leather goods",
   alternates: {
     canonical: SITE_URL,
     languages: {
@@ -57,23 +54,23 @@ export const metadata: Metadata = {
     locale: "fr_CA",
     url: SITE_URL,
     siteName: "Amélia Ruby",
-    title: "Amélia Ruby — Maison de haute maroquinerie artisanale",
+    title: "Amélia Ruby — L'élégance intemporelle",
     description:
-      "Sacs à main et pochettes en cuir, faits à la main à Montréal. Chaque création raconte l'histoire d'une femme qui a inspiré la créatrice.",
+      "Une marque québécoise de sacs à main : collections soigneusement sélectionnées, modèles personnalisés et souci du détail.",
     images: [
       {
         url: "/hero.jpeg",
         width: 1200,
         height: 630,
-        alt: "Amélia Ruby — Haute maroquinerie artisanale",
+        alt: "Amélia Ruby — L'élégance intemporelle",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Amélia Ruby — Maison de haute maroquinerie",
+    title: "Amélia Ruby — L'élégance intemporelle",
     description:
-      "Sacs en cuir artisanaux faits à Montréal. Chaque pièce a son histoire.",
+      "Une marque québécoise de sacs à main. Chaque sac a son histoire.",
     images: ["/hero.jpeg"],
     creator: "@ameliarubyofficial",
   },
@@ -116,7 +113,7 @@ const organizationJsonLd = {
   logo: `${SITE_URL}/hero.jpeg`,
   image: `${SITE_URL}/hero.jpeg`,
   description:
-    "Maison de haute maroquinerie artisanale fondée à Montréal par la créatrice Amélia Ruby. Sacs à main, pochettes et créations en cuir, faits à la main. Chaque pièce est inspirée par l'histoire d'une femme qui a marqué la créatrice.",
+    "Marque québécoise de sacs à main fondée à Montréal par Amélia Ruby. Ses collections réunissent des modèles développés à partir de ses propres idées et dessins, des modèles personnalisés et des pièces soigneusement sélectionnées pour leur esthétique, leurs matériaux et leurs finitions.",
   founder: {
     "@type": "Person",
     name: "Amélia Ruby",
@@ -149,9 +146,8 @@ const organizationJsonLd = {
     "https://www.facebook.com/LaRubiaCara",
   ],
   knowsAbout: [
-    "Haute maroquinerie",
-    "Travail du cuir",
-    "Sacs à main artisanaux",
+    "Maroquinerie",
+    "Sacs à main",
     "Création sur mesure",
     "Mode de luxe",
   ],
@@ -165,7 +161,7 @@ const websiteJsonLd = {
   url: SITE_URL,
   name: "Amélia Ruby",
   description:
-    "Site officiel de la maison Amélia Ruby — haute maroquinerie artisanale, Montréal.",
+    "Site officiel d'Amélia Ruby — sacs à main, Montréal.",
   inLanguage: "fr-CA",
   publisher: { "@id": `${SITE_URL}/#organization` },
 };

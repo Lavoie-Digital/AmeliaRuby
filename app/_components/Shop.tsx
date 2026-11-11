@@ -234,14 +234,6 @@ const formatBytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(2)} Mo`;
 const heroImagesDesktop = ['/hero.jpeg', '/hero-2.jpeg', '/hero-3.jpeg', '/hero-4.jpeg'];
 const heroImagesMobile = ['/hero.jpeg', '/hero-2.jpeg', '/hero-3.jpeg', '/hero-4.jpeg'];
 
-// Femmes qui ont inspiré Amélia Ruby
-const inspirations = [
-  { name: 'Karine', src: '/femme-2.jpeg', bag: 'Les Karines', bagEn: 'The Karines', story: "La collection Karine présente un sac compact, chic et intemporel, offert en noir, ivoire et brun. Son design épuré, son rabat structuré et sa boucle dorée lui donnent une allure raffinée, parfaite pour compléter un style élégant au quotidien comme lors d’occasions spéciales. Chaque couleur raconte une intention différente : Noir pour le caractère et la sophistication, ivoire pour la douceur et la lumière, brun pour la chaleur et l’élégance naturelle. Karine, c’est le sac essentiel : simple, distingué et facile à porter en toute saison.", storyEn: "The Karine collection features a compact, chic and timeless bag, available in black, ivory and brown. Its clean design, structured flap and golden buckle give it a refined allure, perfect for completing an elegant look both every day and on special occasions. Each colour tells a different intention: black for character and sophistication, ivory for softness and light, brown for warmth and natural elegance. Karine is the essential bag: simple, distinguished and easy to carry in any season." },
-  { name: 'Katrine Marisa', src: '/femme-3.jpeg', bag: 'Sac Katrine', bagEn: 'Katrine Bag', story: "Compact, élégant et raffiné, le sac Katrine Marisa se distingue par son cuir noir texturé et son détail noué sur le devant. Son design intemporel apporte une touche de luxe discret à chaque tenue, du quotidien aux occasions spéciales. Un sac signature, chic et sophistiqué, pensé pour traverser les saisons avec style.", storyEn: "Compact, elegant and refined, the Katrine Marisa bag stands out with its textured black leather and its knotted detail on the front. Its timeless design brings a touch of understated luxury to any outfit, from everyday wear to special occasions. A signature bag — chic and sophisticated — designed to cross the seasons in style." },
-  { name: 'Bianca', src: '/femme-4.jpeg', bag: 'Sac Bianca', bagEn: 'Bianca Bag', story: "Le sac Bianca se distingue par sa silhouette arrondie, sa poignée circulaire et son cuir noir élégant. Son design structuré et intemporel apporte une touche chic et raffinée à chaque style. Pensé comme une pièce accessible à tous, Bianca incarne l’élégance, le caractère et la distinction. Un sac signature, sobre et sophistiqué.", storyEn: "The Bianca bag stands out with its rounded silhouette, circular handle and elegant black leather. Its structured, timeless design brings a chic and refined touch to any style. Conceived as a piece accessible to all, Bianca embodies elegance, character and distinction. A signature bag — understated and sophisticated." },
-  { name: 'Karine MC', src: '/femme-5.jpeg', bag: 'Sac Karine MC', bagEn: 'Karine MC Bag', story: "Le sac Karine MC se distingue par son cuir noir lisse, sa structure moderne et sa poignée arquée au style affirmé. Son design compact est aussi pratique qu’élégant grâce à ses deux fermetures éclair, qui permettent une ouverture de chaque côté pour un accès facile et bien organisé. Son fini noir brillant, ses détails dorés et son logo embossé lui donnent une allure sobre, raffinée et intemporelle. Karine MC, un sac chic, pratique et structuré, pensé pour accompagner chaque moment avec distinction.", storyEn: "The Karine MC bag stands out with its smooth black leather, modern structure and boldly styled arched handle. Its compact design is as practical as it is elegant thanks to its two zippers, which open on each side for easy, well-organised access. Its glossy black finish, golden details and embossed logo give it an understated, refined and timeless allure. Karine MC — a chic, practical and structured bag, designed to accompany every moment with distinction." },
-];
-
 // Points de vente — boutiques partenaires par défaut (repli si aucune boutique n'a été
 // enregistrée dans l'espace admin). Logos dans /public.
 const defaultRetailers = [
@@ -261,15 +253,13 @@ const translations = {
     navCart: 'Panier',
     // Hero
     heroLabel: 'Maison de Haute Maroquinerie · Montréal',
-    heroTitle1: "L'Héritage",
-    heroTitle2: 'Artisanal',
-    heroSubtitle: "L'Héritage : Design intemporel conçu pour durer. Chaque pièce est imaginée avec soins et fabriquée dans les matériaux les plus nobles.",
+    heroTitle1: "L'Élégance",
+    heroTitle2: 'Intemporelle',
+    heroSubtitle: "Des sacs à main au design intemporel, choisis pour leur esthétique, leurs matériaux et leurs finitions soignées.",
     heroCta: 'Explorer la collection',
     heroScroll: 'Défiler',
     heroPieces: (n: number) => `${n} pièces · Collection 2026`,
     heroCollection: 'Collection 2026',
-    // Marquee
-    marquee: ['Chaque Sac, une Histoire', 'Haute Maroquinerie', 'Montréal', 'Fait à la Main', 'Pièces Uniques', 'Inspiré par Elles', 'Cuir Noble', "Artisanat d'Excellence", 'Créations Intemporelles', 'Atelier Amélia Ruby'],
     // Grille produits
     productsTitle1: 'Pièces',
     productsTitle2: 'Intemporelles',
@@ -277,35 +267,36 @@ const translations = {
     viewDetails: 'Voir les détails',
     onlyLeft: 'Plus que ',
     defaultCategory: 'Collection',
-    // Histoire de la marque
-    universeLabel: 'Notre Univers',
-    universeTitlePre: 'Chaque sac a son ',
-    universeTitleEm: 'histoire',
-    universeText: "Derrière chaque création, le souvenir d'une femme qui a marqué Amélia Ruby. Ces portraits, ces vies, ces histoires sont l'âme silencieuse de chacune de nos pièces.",
-    readHerStory: 'Lire son histoire',
-    brandQuote: "\"Coudre une pièce, c'est tisser un fil entre deux femmes — celle qui m'a inspirée, et celle qui la portera.\"",
-    // Modale inspiration
-    muse: 'Une muse de la maison',
-    houseSignature: '— Maison Amélia Ruby',
-    close: 'Fermer',
+    // Présentation de la marque
+    brandLabel: "Notre Maison",
+    brandTitlePre: "L'élégance ",
+    brandTitleEm: "intemporelle",
+    brandTagline: "Une marque québécoise inspirée par les femmes et leurs histoires.",
+    brandParagraphs: [
+      "Chez AMÉLIA RUBY, nous croyons qu'un sac à main est bien plus qu'un accessoire. Il reflète une personnalité, une histoire et une élégance intemporelle.",
+      "Nos collections réunissent des modèles développés à partir de nos propres idées et dessins, des modèles personnalisés ainsi que des pièces soigneusement sélectionnées pour leur esthétique, leurs matériaux et leurs finitions.",
+      "Chaque collection reflète notre passion pour la maroquinerie, notre attention aux détails et notre volonté d'offrir des accessoires élégants et distinctifs.",
+    ],
+    brandQuote: "Chaque sac a son histoire. Chaque femme écrit la sienne.",
+    brandSignature: "AMÉLIA RUBY — Une signature québécoise, une élégance sans frontières.",
     // Points de vente
     retailersLabel: 'Nos Points de Vente',
     retailersTitlePre: 'Disponible en ',
     retailersTitleEm: 'boutique',
-    retailersText: 'Retrouvez nos créations chez nos partenaires de confiance.',
+    retailersText: 'Retrouvez nos collections chez nos partenaires de confiance.',
     retailersVisit: 'Voir sur Facebook',
     // Atelier IA
     conciergeLabel: 'Service de Haute Conciergerie',
     atelierTitlePre: "L'Atelier ",
     atelierTitleEm: 'Virtuel',
-    atelierText: "Exprimez votre vision. Notre intelligence artificielle, entraînée aux standards de la haute maroquinerie, esquissera un design exclusif. Une première étape d'inspiration avant de confier sa réalisation à nos artisans.",
+    atelierText: "Exprimez votre vision. Notre intelligence artificielle, entraînée aux standards de la haute maroquinerie, esquissera un design personnalisé. Une première étape d'inspiration avant d'en discuter la réalisation avec notre équipe.",
     restartCreation: 'Recommencer une création',
-    aiArtisan: 'Artisan IA',
-    theArtisan: "L'Artisan",
+    aiArtisan: 'Atelier IA',
+    theArtisan: "L'Atelier IA",
     sketchInProgress: "Création de l'esquisse en cours...",
     chatPlaceholder: "Exprimez votre vision (ex: Un sac banane en cuir grainé noir, une pochette d'ordinateur...)",
     canvasBlank: 'La Toile est Vierge',
-    canvasBlankText: 'Partagez votre inspiration à notre artisan virtuel pour dévoiler votre création.',
+    canvasBlankText: 'Partagez votre inspiration à notre atelier virtuel pour dévoiler votre création.',
     download: 'Télécharger',
     requestQuote: 'Demander un devis',
     // Panier
@@ -317,7 +308,7 @@ const translations = {
     secureTransaction: 'Transaction sécurisée',
     // Modale produit
     permanentlySoldOut: 'Pièce définitivement épuisée',
-    limitedEditionPre: 'Édition limitée : Plus que ',
+    limitedEditionPre: 'Stock limité : Plus que ',
     limitedEditionPost: ' pièce(s)',
     colorLabel: 'Couleur :',
     inStock: 'en stock',
@@ -329,7 +320,7 @@ const translations = {
     ctaLabel: 'Votre Histoire, Notre Atelier',
     ctaTitlePre: 'Écrivez votre',
     ctaTitleEm: 'propre chapitre',
-    ctaText: "Nous avons raconté l'histoire de celles qui nous ont marquées. Confiez-nous la vôtre — et nous la cousons dans une pièce qui n'appartiendra qu'à vous.",
+    ctaText: "Vous imaginez un sac qui vous ressemble ? Parlez-nous de votre projet : nous verrons ensemble comment le personnaliser selon vos goûts.",
     ctaButtonAi: 'Atelier Virtuel IA',
     ctaButtonContact: 'Prendre Contact',
     // Formulaire de contact
@@ -348,7 +339,7 @@ const translations = {
     // Footer
     footerTagline: 'Maison de Haute Maroquinerie',
     footerCity: 'Montréal, Québec',
-    footerCertified: 'Artisan certifié',
+    footerCertified: 'Souci du détail',
     footerNav: 'Navigation',
     footerAiAtelier: 'Atelier IA Sur Mesure',
     footerContact: 'Contact',
@@ -362,7 +353,7 @@ const translations = {
     // Chatbot messages
     chatWelcome: "Bienvenue dans l'Atelier Sur Mesure. Décrivez-moi l'allure, les matières et les détails de la création que vous imaginez (sac, banane, pochette ordinateur...). Je me chargerai d'en esquisser la vision.",
     chatLimit: 'Vous avez atteint la limite de créations pour le moment. Réessayez dans 30 minutes.',
-    chatError: "Notre artisan rencontre une difficulté à visualiser ces nouveaux détails. N'hésitez pas à reformuler ou à démarrer une nouvelle toile.",
+    chatError: "Notre atelier virtuel rencontre une difficulté à visualiser ces nouveaux détails. N'hésitez pas à reformuler ou à démarrer une nouvelle toile.",
   },
   en: {
     // Navbar
@@ -372,15 +363,13 @@ const translations = {
     navCart: 'Cart',
     // Hero
     heroLabel: 'House of Fine Leather Goods · Montreal',
-    heroTitle1: 'Artisanal',
-    heroTitle2: 'Heritage',
-    heroSubtitle: 'The Heritage: timeless design built to last. Every piece is imagined with care and crafted from the noblest materials.',
+    heroTitle1: 'Timeless',
+    heroTitle2: 'Elegance',
+    heroSubtitle: 'Handbags with a timeless design, chosen for their aesthetics, their materials and their careful finishing.',
     heroCta: 'Explore the collection',
     heroScroll: 'Scroll',
     heroPieces: (n: number) => `${n} pieces · 2026 Collection`,
     heroCollection: '2026 Collection',
-    // Marquee
-    marquee: ['Every Bag, a Story', 'Fine Leather Goods', 'Montreal', 'Handmade', 'Unique Pieces', 'Inspired by Them', 'Noble Leather', 'Craftsmanship of Excellence', 'Timeless Creations', 'Amélia Ruby Atelier'],
     // Grille produits
     productsTitle1: 'Timeless',
     productsTitle2: 'Pieces',
@@ -388,35 +377,36 @@ const translations = {
     viewDetails: 'View details',
     onlyLeft: 'Only ',
     defaultCategory: 'Collection',
-    // Histoire de la marque
-    universeLabel: 'Our World',
-    universeTitlePre: 'Every bag has its ',
-    universeTitleEm: 'story',
-    universeText: 'Behind every creation lies the memory of a woman who left her mark on Amélia Ruby. These portraits, these lives, these stories are the silent soul of each of our pieces.',
-    readHerStory: 'Read her story',
-    brandQuote: '"To sew a piece is to weave a thread between two women — the one who inspired me, and the one who will carry it."',
-    // Modale inspiration
-    muse: 'A muse of the house',
-    houseSignature: '— Maison Amélia Ruby',
-    close: 'Close',
+    // Présentation de la marque
+    brandLabel: "Our House",
+    brandTitlePre: "Timeless ",
+    brandTitleEm: "elegance",
+    brandTagline: "A Québec brand inspired by women and their stories.",
+    brandParagraphs: [
+      "At AMÉLIA RUBY, we believe a handbag is much more than an accessory. It reflects a personality, a story and a timeless elegance.",
+      "Our collections bring together models developed from our own ideas and drawings, personalised models, and pieces carefully selected for their aesthetics, their materials and their finishing.",
+      "Each collection reflects our passion for leather goods, our attention to detail and our desire to offer elegant, distinctive accessories.",
+    ],
+    brandQuote: "Every bag has its story. Every woman writes her own.",
+    brandSignature: "AMÉLIA RUBY — A Québec signature, an elegance without borders.",
     // Points de vente
     retailersLabel: 'Where to Find Us',
     retailersTitlePre: 'Available in ',
     retailersTitleEm: 'store',
-    retailersText: 'Find our creations at our trusted partner boutiques.',
+    retailersText: 'Find our collections at our trusted partner boutiques.',
     retailersVisit: 'View on Facebook',
     // Atelier IA
     conciergeLabel: 'Haute Concierge Service',
     atelierTitlePre: 'The Virtual ',
     atelierTitleEm: 'Atelier',
-    atelierText: 'Express your vision. Our artificial intelligence, trained to the standards of fine leather goods, will sketch an exclusive design. A first step of inspiration before entrusting its making to our artisans.',
+    atelierText: 'Express your vision. Our artificial intelligence, trained to the standards of fine leather goods, will sketch a personalised design. A first step of inspiration before discussing its making with our team.',
     restartCreation: 'Start a new creation',
-    aiArtisan: 'AI Artisan',
-    theArtisan: 'The Artisan',
+    aiArtisan: 'AI Atelier',
+    theArtisan: 'The AI Atelier',
     sketchInProgress: 'Creating your sketch...',
     chatPlaceholder: 'Express your vision (e.g. a black grained-leather belt bag, a laptop sleeve...)',
     canvasBlank: 'The Canvas is Blank',
-    canvasBlankText: 'Share your inspiration with our virtual artisan to unveil your creation.',
+    canvasBlankText: 'Share your inspiration with our virtual atelier to unveil your creation.',
     download: 'Download',
     requestQuote: 'Request a quote',
     // Panier
@@ -428,7 +418,7 @@ const translations = {
     secureTransaction: 'Secure transaction',
     // Modale produit
     permanentlySoldOut: 'Piece permanently sold out',
-    limitedEditionPre: 'Limited edition: only ',
+    limitedEditionPre: 'Limited stock: only ',
     limitedEditionPost: ' piece(s) left',
     colorLabel: 'Colour:',
     inStock: 'in stock',
@@ -440,7 +430,7 @@ const translations = {
     ctaLabel: 'Your Story, Our Atelier',
     ctaTitlePre: 'Write your',
     ctaTitleEm: 'own chapter',
-    ctaText: 'We have told the stories of the women who left their mark on us. Entrust us with yours — and we will sew it into a piece that belongs to you alone.',
+    ctaText: 'Imagining a bag that reflects who you are? Tell us about your project and we will explore together how to personalise it to your taste.',
     ctaButtonAi: 'AI Virtual Atelier',
     ctaButtonContact: 'Get in touch',
     // Formulaire de contact
@@ -459,7 +449,7 @@ const translations = {
     // Footer
     footerTagline: 'House of Fine Leather Goods',
     footerCity: 'Montreal, Quebec',
-    footerCertified: 'Certified artisan',
+    footerCertified: 'Attention to detail',
     footerNav: 'Navigation',
     footerAiAtelier: 'AI Bespoke Atelier',
     footerContact: 'Contact',
@@ -473,7 +463,7 @@ const translations = {
     // Chatbot messages
     chatWelcome: 'Welcome to the Bespoke Atelier. Describe to me the allure, the materials and the details of the creation you have in mind (bag, belt bag, laptop sleeve...). I will sketch out the vision for you.',
     chatLimit: 'You have reached the creation limit for now. Please try again in 30 minutes.',
-    chatError: 'Our artisan is having trouble visualising these new details. Feel free to rephrase or start a new canvas.',
+    chatError: 'Our virtual atelier is having trouble visualising these new details. Feel free to rephrase or start a new canvas.',
   },
 } as const;
 
@@ -529,7 +519,6 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
   const [scrollProgress, setScrollProgress] = useState(0);
   const [heroIndex, setHeroIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
-  const [selectedInspiration, setSelectedInspiration] = useState<typeof inspirations[number] | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const heroImages = isMobile ? heroImagesMobile : heroImagesDesktop;
   
@@ -1443,7 +1432,7 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
         setChatMessages(prev => [
           ...prev,
           { role: 'bot', type: 'image', content: data.imageUrl },
-          { role: 'bot', type: 'text', content: 'Voici une nouvelle interprétation intégrant vos dernières envies. Si cette direction vous plaît, nous pouvons l\'affiner avec notre artisan.' }
+          { role: 'bot', type: 'text', content: 'Voici une nouvelle interprétation intégrant vos dernières envies. Si cette direction vous plaît, nous pouvons l\'affiner ensemble.' }
         ]);
       } else {
         throw new Error("Format de réponse invalide.");
@@ -2602,7 +2591,6 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
 
       {/* ANIMATIONS GLOBALES */}
       <style>{`
-        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         @keyframes scroll-line { 0% { transform: translateY(-100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(200%); opacity: 0; } }
         @keyframes slideUp { from { transform: translateY(110%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes fadeUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -2627,67 +2615,6 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
 
       {/* CURSEUR CUSTOM (caché pendant le checkout) */}
       {!showCheckout && <CustomCursor />}
-
-      {/* MODALE HISTOIRE D'UNE FEMME */}
-      <AnimatePresence>
-        {selectedInspiration && (
-          <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              className="absolute inset-0 bg-black/85 backdrop-blur-md"
-              onClick={() => setSelectedInspiration(null)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ type: 'spring', damping: 26, stiffness: 240 }}
-              className="relative w-full max-w-5xl bg-[#0F0F0F] flex flex-col md:flex-row overflow-hidden max-h-[92vh]"
-            >
-              <button
-                className="absolute top-5 right-5 z-50 p-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white transition-colors"
-                onClick={() => setSelectedInspiration(null)}
-                aria-label={t.close}
-              >
-                <X size={18} />
-              </button>
-
-              <div className="w-full md:w-1/2 bg-stone-900 overflow-hidden flex items-center justify-center">
-                <img
-                  src={selectedInspiration.src}
-                  className="block w-full h-auto max-h-[55vh] object-contain md:h-full md:max-h-none md:object-cover"
-                  alt={selectedInspiration.name}
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0.15'; }}
-                />
-              </div>
-
-              <div className="w-full md:w-1/2 p-8 md:p-14 flex flex-col justify-center space-y-8 overflow-y-auto">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-[1px] bg-[#C5A059]" />
-                    <p className="text-[9px] uppercase tracking-[0.5em] text-[#C5A059]">{t.muse}</p>
-                  </div>
-                  <h2 className="font-serif text-4xl md:text-6xl text-white italic leading-none">{selectedInspiration.name}</h2>
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 pt-1">{lang === 'en' ? selectedInspiration.bagEn : selectedInspiration.bag}</p>
-                </div>
-
-                <div className="w-12 h-[1px] bg-[#C5A059]/30" />
-
-                <p className="font-serif text-white/80 leading-[2] text-sm md:text-base">
-                  {lang === 'en' ? selectedInspiration.storyEn : selectedInspiration.story}
-                </p>
-
-                <div className="pt-2">
-                  <p className="text-[8px] uppercase tracking-[0.4em] text-[#C5A059]/50">{t.houseSignature}</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* MODALE PAIEMENT SQUARE */}
       {showCheckout && (() => {
@@ -3019,20 +2946,22 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
           </div>
 
           {/* Titre ligne 1 — slide depuis le bas */}
-          <div style={{ overflow: 'hidden' }}>
+          {/* Marge intérieure pour ne pas rogner accents et jambages (É, g), compensée par une marge négative */}
+          <div style={{ overflow: 'hidden', fontSize: 'clamp(3.2rem,8.5vw,7.5rem)', padding: '0.15em 0 0.25em', margin: '-0.15em 0 -0.25em' }}>
             <h2
               className="font-serif font-light text-white leading-[0.88]"
-              style={{ fontSize: 'clamp(3.2rem,8.5vw,7.5rem)', opacity: 0, animation: 'slideUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.65s forwards' }}
+              style={{ fontSize: '1em', opacity: 0, animation: 'slideUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.65s forwards' }}
             >
               {t.heroTitle1}
             </h2>
           </div>
 
           {/* Titre ligne 2 — légèrement décalé */}
-          <div style={{ overflow: 'hidden' }}>
+          {/* Marge intérieure pour ne pas rogner accents et jambages (É, g), compensée par une marge négative */}
+          <div style={{ overflow: 'hidden', fontSize: 'clamp(3.2rem,8.5vw,7.5rem)', padding: '0.15em 0 0.25em', margin: '-0.15em 0 -0.25em' }}>
             <h2
               className="font-serif font-light italic text-[#C5A059] leading-[0.88]"
-              style={{ fontSize: 'clamp(3.2rem,8.5vw,7.5rem)', opacity: 0, animation: 'slideUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.88s forwards' }}
+              style={{ fontSize: '1em', opacity: 0, animation: 'slideUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.88s forwards' }}
             >
               {t.heroTitle2}
             </h2>
@@ -3086,21 +3015,6 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
 
 
       </section>
-
-      {/* BANDEAU MARQUEE */}
-      <div className="py-5 bg-[#111111] overflow-hidden border-y border-stone-800/50">
-        <div style={{ animation: 'marquee 40s linear infinite', display: 'flex', width: 'max-content' }}>
-          {[...Array(2)].map((_, i) => (
-            <div key={i} className="flex items-center">
-              {t.marquee.map((text, j) => (
-                <span key={j} className="flex items-center gap-8 px-8 text-[8px] uppercase tracking-[0.5em] text-white/25 whitespace-nowrap">
-                  {text} <span className="w-1 h-1 rounded-full bg-[#C5A059] inline-block flex-shrink-0" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* GRILLE DE PRODUITS */}
       <section id="store" className="py-20 md:py-32 px-3 md:px-20 max-w-7xl mx-auto border-b border-stone-200/50">
@@ -3171,72 +3085,32 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
         )}
       </section>
 
-      {/* SECTION HISTOIRE DE LA MARQUE */}
-      <section className="bg-[#0F0F0F] py-24 md:py-32 overflow-hidden border-t border-stone-900 relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-20 mb-16 md:mb-20">
+      {/* SECTION PRÉSENTATION DE LA MARQUE */}
+      <section id="maison" className="bg-[#0F0F0F] py-24 md:py-32 px-6 md:px-20 border-t border-stone-900">
+        <div className="max-w-3xl mx-auto text-center">
           <Reveal>
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex items-center justify-center gap-4 mb-6">
               <div className="w-6 h-[1px] bg-[#C5A059]" />
-              <p className="text-[9px] uppercase tracking-[0.5em] text-[#C5A059]">{t.universeLabel}</p>
+              <p className="text-[9px] uppercase tracking-[0.5em] text-[#C5A059]">{t.brandLabel}</p>
+              <div className="w-6 h-[1px] bg-[#C5A059]" />
             </div>
-            <h3 className="text-4xl md:text-6xl font-serif font-light text-white leading-[1.1] max-w-3xl">
-              {t.universeTitlePre}<em className="not-italic text-shimmer">{t.universeTitleEm}</em>
+            <h3 className="text-4xl md:text-6xl font-serif font-light text-white leading-[1.1]">
+              {t.brandTitlePre}<em className="not-italic text-shimmer">{t.brandTitleEm}</em>
             </h3>
+            <p className="font-serif italic text-white/70 text-lg md:text-xl mt-6">{t.brandTagline}</p>
           </Reveal>
-          <Reveal delay={200}>
-            <p className="text-stone-400 leading-[1.9] font-light text-sm md:text-base max-w-xl mt-8">
-              {t.universeText}
-            </p>
-          </Reveal>
-        </div>
-
-        {/* Carousel marquee — collage de portraits */}
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 w-20 md:w-40 z-10 bg-gradient-to-r from-[#0F0F0F] to-transparent pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-20 md:w-40 z-10 bg-gradient-to-l from-[#0F0F0F] to-transparent pointer-events-none" />
-
-          {/* On répète la base plusieurs fois pour que chaque moitié dépasse la largeur
-              des très grands écrans : le translate de -50% reste ainsi toujours transparent (boucle infinie). */}
-          <div className="flex hover:[animation-play-state:paused]" style={{ animation: 'marquee 320s linear infinite', width: 'max-content' }}>
-            {[...Array(8)].flatMap(() => inspirations).map((p, i) => (
-              <div
-                key={i}
-                className={`flex-shrink-0 px-2 md:px-4 ${i % 3 === 0 ? 'pt-0' : i % 3 === 1 ? 'pt-10 md:pt-16' : 'pt-5 md:pt-8'}`}
-              >
-                <button
-                  onClick={() => setSelectedInspiration(p)}
-                  className="block w-[200px] md:w-[280px] aspect-[3/4] overflow-hidden bg-stone-800 group relative cursor-pointer text-left"
-                  aria-label={`${t.readHerStory} — ${p.name}`}
-                >
-                  <img
-                    src={p.src}
-                    className="w-full h-full object-cover transition-all duration-[2s] grayscale-[20%] group-hover:grayscale-0 group-hover:scale-110"
-                    alt={p.name}
-                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0.15'; }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-5 space-y-2 transform translate-y-1 group-hover:translate-y-0 transition-transform duration-500">
-                    <div className="w-5 h-[1px] bg-[#C5A059] transition-all duration-500 group-hover:w-10" />
-                    <p className="font-serif text-white text-xl md:text-2xl italic leading-tight">{p.name}</p>
-                    <p className="text-[8px] uppercase tracking-[0.3em] text-white/50">{lang === 'en' ? p.bagEn : p.bag}</p>
-                  </div>
-                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 border border-[#C5A059]/40 bg-[#0F0F0F]/60 backdrop-blur-sm px-3 py-1.5">
-                    <p className="text-[8px] uppercase tracking-[0.3em] text-[#C5A059]">{t.readHerStory}</p>
-                  </div>
-                </button>
-              </div>
+          <div className="w-12 h-[1px] bg-[#C5A059]/30 mx-auto my-12" />
+          <div className="space-y-6">
+            {t.brandParagraphs.map((para, i) => (
+              <Reveal key={i} delay={i * 120}>
+                <p className="text-stone-400 leading-[1.9] font-light text-sm md:text-base">{para}</p>
+              </Reveal>
             ))}
           </div>
-        </div>
-
-        {/* Citation finale */}
-        <div className="max-w-3xl mx-auto px-6 md:px-20 mt-20 md:mt-28 text-center">
           <Reveal>
-            <div className="w-px h-12 bg-[#C5A059]/30 mx-auto mb-8" />
-            <p className="font-serif italic text-white/80 text-lg md:text-xl leading-relaxed">
-              {t.brandQuote}
-            </p>
-            <p className="text-[8px] uppercase tracking-[0.5em] text-[#C5A059]/60 mt-6">— Amélia Ruby</p>
+            <div className="w-px h-12 bg-[#C5A059]/30 mx-auto mt-16 mb-8" />
+            <p className="font-serif italic text-white/80 text-lg md:text-xl leading-relaxed">{t.brandQuote}</p>
+            <p className="text-[8px] uppercase tracking-[0.5em] text-[#C5A059]/60 mt-6">{t.brandSignature}</p>
           </Reveal>
         </div>
       </section>

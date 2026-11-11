@@ -22,16 +22,16 @@ export default function SuccessPage() {
   const t = lang === 'en'
     ? {
         title: 'Order Confirmed',
-        text: 'Thank you for your trust. Your transaction has been processed successfully. The atelier is preparing your piece with the greatest care. You will soon receive an email with the shipping details.',
+        text: 'Thank you for your trust. Your transaction has been processed successfully. We are preparing your order with the greatest care. You will soon receive an email with the shipping details.',
         back: 'Back to the collection',
-        rights: '© 2024 — Maison Amélia Ruby • Atelier Bordeaux',
+        rights: '© 2026 — Maison Amélia Ruby • Montréal',
         credit: 'Created by Lavoie Digital',
       }
     : {
         title: 'Commande Confirmée',
-        text: "Merci pour votre confiance. Votre transaction a été traitée avec succès. L'atelier prépare votre pièce avec le plus grand soin. Vous recevrez très prochainement un email avec les détails de l'expédition.",
+        text: "Merci pour votre confiance. Votre transaction a été traitée avec succès. Nous préparons votre commande avec le plus grand soin. Vous recevrez très prochainement un email avec les détails de l'expédition.",
         back: 'Retour à la collection',
-        rights: '© 2024 — Maison Amélia Ruby • Atelier Bordeaux',
+        rights: '© 2026 — Maison Amélia Ruby • Montréal',
         credit: 'Création de Lavoie Digital',
       };
 

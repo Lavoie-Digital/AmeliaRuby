@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       ? {
           subject: 'We have received your message — Maison Amélia Ruby',
           greeting: `Hello ${safeName},`,
-          intro: 'Thank you for reaching out to Maison Amélia Ruby. We have received your message and one of our artisans will get back to you.',
+          intro: 'Thank you for reaching out to Maison Amélia Ruby. We have received your message and our team will get back to you.',
           delay: 'Response time: within 24 hours',
           recap: 'Your message',
           outro: 'With care,<br />The Amélia Ruby team',
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
       : {
           subject: 'Nous avons bien reçu votre message — Maison Amélia Ruby',
           greeting: `Bonjour ${safeName},`,
-          intro: "Merci d'avoir contacté la Maison Amélia Ruby. Nous avons bien reçu votre message et l'un de nos artisans reviendra vers vous.",
+          intro: "Merci d'avoir contacté la Maison Amélia Ruby. Nous avons bien reçu votre message et notre équipe reviendra vers vous.",
           delay: 'Délai de réponse : sous 24 heures',
           recap: 'Votre message',
           outro: 'Avec soin,<br />L\'équipe Amélia Ruby',
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       <div style="font-family: 'Times New Roman', serif; max-width: 600px; margin: auto; padding: 50px 20px; color: #1C1C1C; background-color: #ffffff; border: 1px solid #f0f0f0;">
         <div style="text-align: center;">
           <h1 style="text-transform: uppercase; letter-spacing: 6px; font-weight: 300; font-size: 24px; margin-bottom: 10px;">Amélia Ruby</h1>
-          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999999; margin-bottom: 30px;">Haute Maroquinerie Artisanale</p>
+          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999999; margin-bottom: 30px;">Maroquinerie · Montréal</p>
           <div style="height: 1px; background-color: #C5A059; width: 50px; margin: 0 auto 30px auto;"></div>
         </div>
         <p style="font-style: italic; font-size: 16px; margin-bottom: 25px;">${t.greeting}</p>
