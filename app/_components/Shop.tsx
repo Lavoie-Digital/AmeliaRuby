@@ -252,7 +252,7 @@ const translations = {
     navContact: 'Contact',
     navCart: 'Panier',
     // Hero
-    heroLabel: 'Maison de Haute Maroquinerie · Montréal',
+    heroLabel: 'Maison de Haute Maroquinerie · Marque québécoise',
     heroTitle1: "L'Élégance",
     heroTitle2: 'Intemporelle',
     heroSubtitle: "Des sacs à main au design intemporel, choisis pour leur esthétique, leurs matériaux et leurs finitions soignées.",
@@ -348,7 +348,7 @@ const translations = {
     footerReturns: 'Retour et garantie',
     footerPrivacy: 'Confidentialité',
     footerRights: '© 2026 — Maison Amélia Ruby — Tous droits réservés',
-    footerMade: 'Fait avec soin à Montréal',
+    footerMade: 'Marque québécoise',
     footerCredit: 'Création de Lavoie Digital',
     // Chatbot messages
     chatWelcome: "Bienvenue dans l'Atelier Sur Mesure. Décrivez-moi l'allure, les matières et les détails de la création que vous imaginez (sac, banane, pochette ordinateur...). Je me chargerai d'en esquisser la vision.",
@@ -362,7 +362,7 @@ const translations = {
     navContact: 'Contact',
     navCart: 'Cart',
     // Hero
-    heroLabel: 'House of Fine Leather Goods · Montreal',
+    heroLabel: 'House of Fine Leather Goods · Québec Brand',
     heroTitle1: 'Timeless',
     heroTitle2: 'Elegance',
     heroSubtitle: 'Handbags with a timeless design, chosen for their aesthetics, their materials and their careful finishing.',
@@ -458,7 +458,7 @@ const translations = {
     footerReturns: 'Returns & Warranty',
     footerPrivacy: 'Privacy',
     footerRights: '© 2026 — Maison Amélia Ruby — All rights reserved',
-    footerMade: 'Made with care in Montreal',
+    footerMade: 'A Québec brand',
     footerCredit: 'Created by Lavoie Digital',
     // Chatbot messages
     chatWelcome: 'Welcome to the Bespoke Atelier. Describe to me the allure, the materials and the details of the creation you have in mind (bag, belt bag, laptop sleeve...). I will sketch out the vision for you.',

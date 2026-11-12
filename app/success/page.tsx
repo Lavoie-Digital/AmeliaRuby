@@ -24,14 +24,14 @@ export default function SuccessPage() {
         title: 'Order Confirmed',
         text: 'Thank you for your trust. Your transaction has been processed successfully. We are preparing your order with the greatest care. You will soon receive an email with the shipping details.',
         back: 'Back to the collection',
-        rights: '© 2026 — Maison Amélia Ruby • Montréal',
+        rights: '© 2026 — Maison Amélia Ruby • A Québec brand',
         credit: 'Created by Lavoie Digital',
       }
     : {
         title: 'Commande Confirmée',
         text: "Merci pour votre confiance. Votre transaction a été traitée avec succès. Nous préparons votre commande avec le plus grand soin. Vous recevrez très prochainement un email avec les détails de l'expédition.",
         back: 'Retour à la collection',
-        rights: '© 2026 — Maison Amélia Ruby • Montréal',
+        rights: '© 2026 — Maison Amélia Ruby • Marque québécoise',
         credit: 'Création de Lavoie Digital',
       };
 

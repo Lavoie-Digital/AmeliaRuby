@@ -17,7 +17,7 @@ const SITE_URL = "https://ameliaruby.com";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Amélia Ruby — L'élégance intemporelle | Sacs à main, Montréal",
+    default: "Amélia Ruby — L'élégance intemporelle | Sacs à main, marque québécoise",
     template: "%s — Amélia Ruby",
   },
   description:
@@ -161,7 +161,7 @@ const websiteJsonLd = {
   url: SITE_URL,
   name: "Amélia Ruby",
   description:
-    "Site officiel d'Amélia Ruby — sacs à main, Montréal.",
+    "Site officiel d'Amélia Ruby — sacs à main, marque québécoise.",
   inLanguage: "fr-CA",
   publisher: { "@id": `${SITE_URL}/#organization` },
 };

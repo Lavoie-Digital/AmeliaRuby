@@ -149,14 +149,14 @@ export async function processOrderOnce(data: OrderData): Promise<{ processed: bo
       <div style="font-family: 'Times New Roman', serif; max-width: 600px; margin: auto; padding: 50px 20px; color: #1C1C1C; background-color: #ffffff; border: 1px solid #f0f0f0;">
         <div style="text-align: center;">
           <h1 style="text-transform: uppercase; letter-spacing: 6px; font-weight: 300; font-size: 24px; margin-bottom: 10px;">Amélia Ruby</h1>
-          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999; margin-bottom: 30px;">Maroquinerie · Montréal</p>
+          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999; margin-bottom: 30px;">Marque québécoise</p>
           <div style="height: 1px; background: #C5A059; width: 50px; margin: 0 auto 30px auto;"></div>
         </div>
         <p style="font-style: italic;">Bonjour ${escapeHtml(customerName)},</p>
         <p style="line-height: 1.8;">C’est un privilège pour nous de savoir qu'un de nos sacs vous accompagnera bientôt. Votre commande est actuellement en cours de préparation.</p>
         <p style="line-height: 1.8;"><strong>Un numéro de suivi vous sera transmis personnellement</strong> par courriel dès que votre colis aura été confié à notre transporteur.</p>
         ${receiptUrl ? `<p style="text-align: center; margin-top: 30px;"><a href="${escapeHtml(receiptUrl)}" style="color: #C5A059; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Voir mon reçu</a></p>` : ''}
-        <p style="text-align: center; margin-top: 40px; font-size: 10px; color: #bbb; letter-spacing: 2px;">Montréal — Québec</p>
+        <p style="text-align: center; margin-top: 40px; font-size: 10px; color: #bbb; letter-spacing: 2px;">Marque québécoise</p>
       </div>
     `;
 
@@ -254,7 +254,7 @@ export async function sendOwnerOrderNotification(data: OrderData): Promise<void>
 
         <p style="font-size: 11px; color: #999; text-align: center; margin: 0;">N° de commande : ${escapeHtml(orderId)}</p>
         <div style="border-top: 1px solid #f8f8f8; padding-top: 20px; margin-top: 30px; text-align: center;">
-          <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #cccccc;">Montréal — Québec</p>
+          <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #cccccc;">Marque québécoise</p>
         </div>
       </div>
     `;

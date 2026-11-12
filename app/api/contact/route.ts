@@ -61,7 +61,7 @@ export async function POST(req: Request) {
         <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #a8a29e; margin: 0 0 8px 0;">Message</p>
         <p style="line-height: 1.8; font-size: 15px; white-space: pre-wrap;">${safeMessage}</p>
         <div style="border-top: 1px solid #f8f8f8; padding-top: 20px; margin-top: 30px; text-align: center;">
-          <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #cccccc;">Montréal — Québec</p>
+          <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #cccccc;">Marque québécoise</p>
         </div>
       </div>
     `;
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       <div style="font-family: 'Times New Roman', serif; max-width: 600px; margin: auto; padding: 50px 20px; color: #1C1C1C; background-color: #ffffff; border: 1px solid #f0f0f0;">
         <div style="text-align: center;">
           <h1 style="text-transform: uppercase; letter-spacing: 6px; font-weight: 300; font-size: 24px; margin-bottom: 10px;">Amélia Ruby</h1>
-          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999999; margin-bottom: 30px;">Maroquinerie · Montréal</p>
+          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999999; margin-bottom: 30px;">Marque québécoise</p>
           <div style="height: 1px; background-color: #C5A059; width: 50px; margin: 0 auto 30px auto;"></div>
         </div>
         <p style="font-style: italic; font-size: 16px; margin-bottom: 25px;">${t.greeting}</p>
@@ -113,7 +113,7 @@ export async function POST(req: Request) {
         <p style="line-height: 1.8; font-size: 14px; color: #666; white-space: pre-wrap; margin-bottom: 40px;">${safeMessage}</p>
         <div style="border-top: 1px solid #f8f8f8; padding-top: 20px; text-align: center;">
           <p style="line-height: 1.8; font-size: 14px; margin-bottom: 16px;">${t.outro}</p>
-          <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #cccccc;">Montréal — Québec</p>
+          <p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #cccccc;">Marque québécoise</p>
         </div>
       </div>
     `;
