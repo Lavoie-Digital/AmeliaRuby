@@ -113,7 +113,7 @@ const organizationJsonLd = {
   logo: `${SITE_URL}/hero.jpeg`,
   image: `${SITE_URL}/hero.jpeg`,
   description:
-    "Marque québécoise de sacs à main fondée à Montréal par Amélia Ruby. Ses collections réunissent des modèles développés à partir de ses propres idées et dessins, des modèles personnalisés et des pièces soigneusement sélectionnées pour leur esthétique, leurs matériaux et leurs finitions.",
+    "Marque québécoise de sacs à main fondée à Montréal par Amélia Ruby. Ses collections réunissent des modèles sélectionnés pour leur esthétique, leur fonctionnalité et leurs détails distinctifs, ainsi que des pièces personnalisées selon ses choix de styles et de finitions.",
   founder: {
     "@type": "Person",
     name: "Amélia Ruby",
