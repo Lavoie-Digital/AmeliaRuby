@@ -56,7 +56,7 @@ export const TERMS_OF_SALE: Record<Lang, LegalContent> = {
       {
         heading: "Livraison",
         paragraphs: [
-          "Les commandes sont expédiées depuis Les Coteaux, au Québec. Un numéro de suivi vous est transmis par courriel dès que votre colis est confié au transporteur.",
+          "Les commandes sont expédiées depuis Salaberry-de-Valleyfield, au Québec. Un numéro de suivi vous est transmis par courriel dès que votre colis est confié au transporteur.",
         ],
       },
       {
@@ -152,7 +152,7 @@ export const TERMS_OF_SALE: Record<Lang, LegalContent> = {
       {
         heading: "Delivery",
         paragraphs: [
-          "Orders are shipped from Les Coteaux, Quebec. A tracking number is emailed to you as soon as your parcel is handed to the carrier.",
+          "Orders are shipped from Salaberry-de-Valleyfield, Quebec. A tracking number is emailed to you as soon as your parcel is handed to the carrier.",
         ],
       },
       {

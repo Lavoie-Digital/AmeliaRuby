@@ -353,7 +353,7 @@ const translations = {
     contactDelay: 'Réponse garantie sous 24 heures',
     // Footer
     footerTagline: 'Sacs à main et accessoires',
-    footerCity: 'Les Coteaux, Québec',
+    footerCity: 'Salaberry-de-Valleyfield, Québec',
     footerCertified: 'Souci du détail',
     footerNav: 'Navigation',
     footerAiAtelier: 'Atelier virtuel IA',
@@ -517,7 +517,7 @@ const translations = {
     contactDelay: 'Guaranteed reply within 24 hours',
     // Footer
     footerTagline: 'Handbags & Accessories',
-    footerCity: 'Les Coteaux, Quebec',
+    footerCity: 'Salaberry-de-Valleyfield, Quebec',
     footerCertified: 'Attention to detail',
     footerNav: 'Navigation',
     footerAiAtelier: 'AI Virtual Atelier',

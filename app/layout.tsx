@@ -123,9 +123,9 @@ const organizationJsonLd = {
   },
   address: {
     "@type": "PostalAddress",
-    streetAddress: "27, rue Loiselle",
-    postalCode: "J7X 0B4",
-    addressLocality: "Les Coteaux",
+    streetAddress: "51, rue Grand-Île",
+    postalCode: "J6S 3L9",
+    addressLocality: "Salaberry-de-Valleyfield",
     addressRegion: "QC",
     addressCountry: "CA",
   },

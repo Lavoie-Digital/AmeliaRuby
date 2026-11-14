@@ -16,10 +16,10 @@ export const BUSINESS = {
   /** Nom commercial affiché. */
   tradeName: "Amélia Ruby",
   address: {
-    street: "27, rue Loiselle",
-    city: "Les Coteaux",
+    street: "51, rue Grand-Île",
+    city: "Salaberry-de-Valleyfield",
     province: "QC",
-    postalCode: "J7X 0B4",
+    postalCode: "J6S 3L9",
     country: "Canada",
   },
   /** Numéro de téléphone du service à la clientèle. */
