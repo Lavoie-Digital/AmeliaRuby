@@ -4,6 +4,7 @@ import { Square } from 'square';
 import { getSquareClient, getLocationId, getTaxRate, taxPercentageString } from '../_lib/square';
 import { getAdminDb } from '../admin/_lib/firebase';
 import { processOrderOnce, type OrderData } from '../_lib/orderProcessing';
+import { resolvePromo } from '../_lib/promo';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,32 +33,6 @@ interface ShippingInfo {
   province?: string;
   postalCode?: string;
   country?: string;
-}
-
-/**
- * Valide un code promo dans Firestore et retourne le % de rabais applicable.
- * Retourne null si le code est absent, inactif, expiré ou épuisé.
- */
-async function resolvePromo(rawCode: string | undefined) {
-  if (!rawCode) return null;
-  const code = rawCode.trim().toUpperCase();
-  if (!code) return null;
-
-  const db = getAdminDb();
-  const snap = await db.collection('promoCodes').doc(code).get();
-  if (!snap.exists) return null;
-
-  const p = snap.data() as any;
-  if (p.active === false || p.hidden === true) return null;
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (p.expiresAt && Number(p.expiresAt) < nowSec) return null;
-  if (p.maxRedemptions && Number(p.timesRedeemed || 0) >= Number(p.maxRedemptions)) return null;
-
-  const percentOff = Number(p.percentOff);
-  if (!Number.isFinite(percentOff) || percentOff <= 0) return null;
-
-  return { code, percentOff };
 }
 
 /**
@@ -297,6 +272,16 @@ export async function POST(request: Request) {
       amount: amountDollars,
       produits: orderDescription,
       cartItems: items.map((i) => ({ id: i.id, quantity: i.quantity })),
+      // Détail reproduit dans le courriel de confirmation (LPC art. 54.7).
+      lineItems: items.map((i) => ({ name: i.name, quantity: i.quantity, unitPrice: i.price })),
+      totals: {
+        subtotal: subtotalCents / 100,
+        discount: Number(order.totalDiscountMoney?.amount ?? BigInt(0)) / 100,
+        shipping: Number(order.totalServiceChargeMoney?.amount ?? BigInt(0)) / 100,
+        tax: Number(order.totalTaxMoney?.amount ?? BigInt(0)) / 100,
+        promoCode: promo?.code || null,
+      },
+      orderDate: new Date().toISOString(),
       shippingAddress: shippingAddress
         ? {
             nom: customer.name || 'Client',

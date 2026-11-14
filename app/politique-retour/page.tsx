@@ -5,14 +5,14 @@ import { RETURN_POLICY } from "./content";
 export const metadata: Metadata = {
   title: "Politique de retour et garantie",
   description:
-    "Conditions de retour des sacs Amélia Ruby : 7 jours suivant la réception, produit non utilisé et dans son emballage d'origine, frais de retour à la charge du client, et garantie de 6 mois contre les défauts de fabrication.",
+    "Politique de retour et garantie Amélia Ruby : retours de convenance dans les 7 jours suivant la réception, garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales prévues par la Loi sur la protection du consommateur.",
   alternates: {
     canonical: "/politique-retour",
   },
   openGraph: {
     title: "Politique de retour et garantie — Amélia Ruby",
     description:
-      "Retours acceptés dans les 7 jours suivant la réception. Garantie de 6 mois contre les défauts de fabrication.",
+      "Retours de convenance dans les 7 jours suivant la réception. Garantie commerciale de 6 mois, en plus des garanties légales.",
     url: "/politique-retour",
   },
 };

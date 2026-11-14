@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     "maroquinerie Montréal",
     "sac à main Montréal",
     "sac en cuir Québec",
-    "haute maroquinerie",
     "sac sur mesure",
     "sac de luxe canadien",
     "marque québécoise sac à main",
@@ -124,7 +123,9 @@ const organizationJsonLd = {
   },
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Montréal",
+    streetAddress: "27, rue Loiselle",
+    postalCode: "J7X 0B4",
+    addressLocality: "Les Coteaux",
     addressRegion: "QC",
     addressCountry: "CA",
   },

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { BUSINESS, businessAddressLine, LEGAL_URLS } from '../_lib/business';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShoppingBag, X, Loader2, Lock,
@@ -33,6 +34,17 @@ const SHIPPING_FEE = 18;
 const FREE_SHIPPING_MIN = 400;
 function shippingFor(subtotal: number): number {
   return subtotal < FREE_SHIPPING_MIN ? SHIPPING_FEE : 0;
+}
+// Récapitulatif affiché avant le paiement. Reproduit le calcul de Square
+// (/api/checkout) : rabais sur les articles seulement, livraison selon le
+// sous-total avant rabais, taxes sur (articles après rabais + livraison).
+function computeTotals(subtotal: number, country: string, province: string, percentOff: number) {
+  const discount = Math.round(subtotal * percentOff) / 100;
+  const shipping = shippingFor(subtotal);
+  const rate = estimateTaxRate(country, province);
+  const tax = Math.round((subtotal - discount + shipping) * rate) / 100;
+  const total = subtotal - discount + shipping + tax;
+  return { discount, shipping, rate, tax, total };
 }
 const CA_PROVINCES = [
   ['QC', 'Québec'], ['ON', 'Ontario'], ['BC', 'Colombie-Britannique'], ['AB', 'Alberta'],
@@ -252,7 +264,7 @@ const translations = {
     navContact: 'Contact',
     navCart: 'Panier',
     // Hero
-    heroLabel: 'Maison de Haute Maroquinerie · Marque québécoise',
+    heroLabel: 'Sacs à main · Marque québécoise',
     heroTitle1: "L'Élégance",
     heroTitle2: 'Intemporelle',
     heroSubtitle: "Des sacs à main au design intemporel, choisis pour leur esthétique, leurs matériaux et leurs finitions soignées.",
@@ -286,10 +298,13 @@ const translations = {
     retailersText: 'Retrouvez nos collections chez nos partenaires de confiance.',
     retailersVisit: 'Voir sur Facebook',
     // Atelier IA
-    conciergeLabel: 'Service de Haute Conciergerie',
+    conciergeLabel: 'Inspiration par intelligence artificielle',
     atelierTitlePre: "L'Atelier ",
     atelierTitleEm: 'Virtuel',
-    atelierText: "Exprimez votre vision. Notre intelligence artificielle, entraînée aux standards de la haute maroquinerie, esquissera un design personnalisé. Une première étape d'inspiration avant d'en discuter la réalisation avec notre équipe.",
+    atelierText: "Notre atelier virtuel vous permet d'explorer des idées de personnalisation à l'aide de l'intelligence artificielle. Les esquisses générées sont présentées à titre illustratif et ne constituent pas une confirmation de fabrication, de disponibilité ou de prix. Toute demande de création personnalisée doit faire l'objet d'une validation préalable par notre équipe.",
+    atelierPrivacyPre: "N'inscrivez aucun renseignement personnel dans votre description : elle est transmise à Google pour générer l'esquisse et n'est pas conservée par Amélia Ruby. Voir notre ",
+    atelierPrivacyLink: 'politique de confidentialité',
+    sketchDisclaimer: "Esquisse générée par IA, à titre illustratif — ne constitue pas une confirmation de fabrication, de disponibilité ou de prix.",
     restartCreation: 'Recommencer une création',
     aiArtisan: 'Atelier IA',
     theArtisan: "L'Atelier IA",
@@ -337,21 +352,72 @@ const translations = {
     contactRequired: 'Veuillez remplir tous les champs.',
     contactDelay: 'Réponse garantie sous 24 heures',
     // Footer
-    footerTagline: 'Maison de Haute Maroquinerie',
-    footerCity: 'Montréal, Québec',
+    footerTagline: 'Sacs à main et accessoires',
+    footerCity: 'Les Coteaux, Québec',
     footerCertified: 'Souci du détail',
     footerNav: 'Navigation',
-    footerAiAtelier: 'Atelier IA Sur Mesure',
+    footerAiAtelier: 'Atelier virtuel IA',
     footerContact: 'Contact',
     footerPrivateAccess: 'Accès Atelier Privé',
     footerLegal: 'Informations',
     footerReturns: 'Retour et garantie',
     footerPrivacy: 'Confidentialité',
+    footerTerms: 'Conditions de vente',
     footerRights: '© 2026 — Maison Amélia Ruby — Tous droits réservés',
     footerMade: 'Marque québécoise',
     footerCredit: 'Création de Lavoie Digital',
     // Chatbot messages
-    chatWelcome: "Bienvenue dans l'Atelier Sur Mesure. Décrivez-moi l'allure, les matières et les détails de la création que vous imaginez (sac, banane, pochette ordinateur...). Je me chargerai d'en esquisser la vision.",
+    chatWelcome: "Bienvenue dans l'atelier virtuel. Décrivez l'allure, les matières et les détails du sac que vous imaginez (sac, banane, pochette ordinateur...). L'intelligence artificielle en proposera une esquisse d'inspiration, à titre illustratif.",
+    chatNewSketch: "Voici une nouvelle interprétation intégrant vos dernières envies. Cette esquisse est illustrative : pour un projet personnalisé, communiquez avec notre équipe afin d'en valider la faisabilité, le prix et le délai.",
+    // Paiement
+    coThanks: 'Merci !',
+    coPaid: (amount: string) => `Votre paiement de ${amount} $ CAD a été confirmé.`,
+    coOrderNo: 'N° de commande',
+    coEmailSent: 'Une confirmation détaillée vous a été envoyée par courriel. Nous vous invitons à la conserver.',
+    coReceipt: 'Voir mon reçu',
+    coClose: 'Fermer',
+    coSummary: 'Récapitulatif de votre commande',
+    coEditCart: 'Modifier le panier',
+    coSubtotal: 'Sous-total',
+    coDiscount: 'Rabais',
+    coShipping: 'Livraison',
+    coFree: 'Gratuite',
+    coTaxes: 'Taxes',
+    coTotal: 'Total',
+    coFreeShipHint: (amount: string) => `Ajoutez ${amount} $ pour la livraison gratuite.`,
+    coTaxNote: 'Taxes calculées selon la province de livraison. Montant en dollars canadiens.',
+    coName: 'Nom complet *',
+    coEmail: 'Courriel *',
+    coPhone: 'Téléphone',
+    coAddress: 'Adresse *',
+    coAddress2: 'Appartement, suite (optionnel)',
+    coCity: 'Ville *',
+    coPostal: 'Code postal *',
+    coCountry: 'Pays *',
+    coProvince: 'Province / État',
+    coCountries: { CA: 'Canada', US: 'États-Unis', FR: 'France', BE: 'Belgique', CH: 'Suisse' },
+    coPromo: 'Code promo (optionnel)',
+    coPromoApply: 'Appliquer',
+    coPromoApplied: (code: string, pct: number) => `Code ${code} appliqué : ${pct} % de rabais sur les articles.`,
+    coPromoInvalid: 'Ce code promo est invalide ou expiré.',
+    coPromoRemove: 'Retirer',
+    coCard: 'Carte de crédit *',
+    coSeller: 'Vendu par',
+    coAcceptPre: "J'ai lu et j'accepte les ",
+    coAcceptTerms: 'conditions générales de vente',
+    coAcceptMid: ' et la ',
+    coAcceptReturns: 'politique de retour et garantie',
+    coAcceptPost: '.',
+    coPay: (amount: string) => `Payer ${amount} $`,
+    coSecure: 'Paiement sécurisé par Square',
+    coErrRequired: 'Veuillez remplir tous les champs requis (*).',
+    coErrAccept: 'Veuillez accepter les conditions générales de vente et la politique de retour.',
+    coErrPromoPending: 'Appliquez ou effacez le code promo avant de payer.',
+    coErrCardNotReady: "Le formulaire de carte n'est pas encore prêt.",
+    coErrCard: 'Carte invalide. Vérifiez vos informations.',
+    coErrVerify: 'La vérification de sécurité de la carte a échoué ou a été annulée.',
+    coErrFailed: 'Le paiement a échoué. Veuillez réessayer.',
+    coErrNetwork: 'Erreur réseau lors du paiement.',
     chatLimit: 'Vous avez atteint la limite de créations pour le moment. Réessayez dans 30 minutes.',
     chatError: "Notre atelier virtuel rencontre une difficulté à visualiser ces nouveaux détails. N'hésitez pas à reformuler ou à démarrer une nouvelle toile.",
   },
@@ -362,7 +428,7 @@ const translations = {
     navContact: 'Contact',
     navCart: 'Cart',
     // Hero
-    heroLabel: 'House of Fine Leather Goods · Québec Brand',
+    heroLabel: 'Handbags · Québec Brand',
     heroTitle1: 'Timeless',
     heroTitle2: 'Elegance',
     heroSubtitle: 'Handbags with a timeless design, chosen for their aesthetics, their materials and their careful finishing.',
@@ -396,10 +462,13 @@ const translations = {
     retailersText: 'Find our collections at our trusted partner boutiques.',
     retailersVisit: 'View on Facebook',
     // Atelier IA
-    conciergeLabel: 'Haute Concierge Service',
+    conciergeLabel: 'Inspiration through artificial intelligence',
     atelierTitlePre: 'The Virtual ',
     atelierTitleEm: 'Atelier',
-    atelierText: 'Express your vision. Our artificial intelligence, trained to the standards of fine leather goods, will sketch a personalised design. A first step of inspiration before discussing its making with our team.',
+    atelierText: 'Our virtual atelier lets you explore personalisation ideas with the help of artificial intelligence. The sketches generated are shown for illustrative purposes only and do not constitute a confirmation of manufacturing, availability or price. Any custom creation request is subject to prior validation by our team.',
+    atelierPrivacyPre: 'Do not include any personal information in your description: it is sent to Google to generate the sketch and is not stored by Amélia Ruby. See our ',
+    atelierPrivacyLink: 'privacy policy',
+    sketchDisclaimer: 'AI-generated sketch, for illustrative purposes only — not a confirmation of manufacturing, availability or price.',
     restartCreation: 'Start a new creation',
     aiArtisan: 'AI Atelier',
     theArtisan: 'The AI Atelier',
@@ -447,21 +516,72 @@ const translations = {
     contactRequired: 'Please fill in all fields.',
     contactDelay: 'Guaranteed reply within 24 hours',
     // Footer
-    footerTagline: 'House of Fine Leather Goods',
-    footerCity: 'Montreal, Quebec',
+    footerTagline: 'Handbags & Accessories',
+    footerCity: 'Les Coteaux, Quebec',
     footerCertified: 'Attention to detail',
     footerNav: 'Navigation',
-    footerAiAtelier: 'AI Bespoke Atelier',
+    footerAiAtelier: 'AI Virtual Atelier',
     footerContact: 'Contact',
     footerPrivateAccess: 'Private Atelier Access',
     footerLegal: 'Information',
     footerReturns: 'Returns & Warranty',
     footerPrivacy: 'Privacy',
+    footerTerms: 'Terms of Sale',
     footerRights: '© 2026 — Maison Amélia Ruby — All rights reserved',
     footerMade: 'A Québec brand',
     footerCredit: 'Created by Lavoie Digital',
     // Chatbot messages
-    chatWelcome: 'Welcome to the Bespoke Atelier. Describe to me the allure, the materials and the details of the creation you have in mind (bag, belt bag, laptop sleeve...). I will sketch out the vision for you.',
+    chatWelcome: 'Welcome to the virtual atelier. Describe the look, the materials and the details of the bag you have in mind (bag, belt bag, laptop sleeve...). The artificial intelligence will suggest an inspiration sketch, for illustrative purposes only.',
+    chatNewSketch: 'Here is a new interpretation including your latest wishes. This sketch is illustrative: for a custom project, please contact our team to confirm its feasibility, price and timeline.',
+    // Payment
+    coThanks: 'Thank you!',
+    coPaid: (amount: string) => `Your payment of $${amount} CAD has been confirmed.`,
+    coOrderNo: 'Order no.',
+    coEmailSent: 'A detailed confirmation has been sent to you by email. Please keep it for your records.',
+    coReceipt: 'View my receipt',
+    coClose: 'Close',
+    coSummary: 'Order summary',
+    coEditCart: 'Edit cart',
+    coSubtotal: 'Subtotal',
+    coDiscount: 'Discount',
+    coShipping: 'Shipping',
+    coFree: 'Free',
+    coTaxes: 'Taxes',
+    coTotal: 'Total',
+    coFreeShipHint: (amount: string) => `Add $${amount} for free shipping.`,
+    coTaxNote: 'Taxes calculated according to the province of delivery. Amounts in Canadian dollars.',
+    coName: 'Full name *',
+    coEmail: 'Email *',
+    coPhone: 'Phone',
+    coAddress: 'Address *',
+    coAddress2: 'Apartment, suite (optional)',
+    coCity: 'City *',
+    coPostal: 'Postal code *',
+    coCountry: 'Country *',
+    coProvince: 'Province / State',
+    coCountries: { CA: 'Canada', US: 'United States', FR: 'France', BE: 'Belgium', CH: 'Switzerland' },
+    coPromo: 'Promo code (optional)',
+    coPromoApply: 'Apply',
+    coPromoApplied: (code: string, pct: number) => `Code ${code} applied: ${pct}% off the items.`,
+    coPromoInvalid: 'This promo code is invalid or expired.',
+    coPromoRemove: 'Remove',
+    coCard: 'Credit card *',
+    coSeller: 'Sold by',
+    coAcceptPre: 'I have read and accept the ',
+    coAcceptTerms: 'terms of sale',
+    coAcceptMid: ' and the ',
+    coAcceptReturns: 'return & warranty policy',
+    coAcceptPost: '.',
+    coPay: (amount: string) => `Pay $${amount}`,
+    coSecure: 'Secure payment by Square',
+    coErrRequired: 'Please fill in all required fields (*).',
+    coErrAccept: 'Please accept the terms of sale and the return policy.',
+    coErrPromoPending: 'Apply or clear the promo code before paying.',
+    coErrCardNotReady: 'The card form is not ready yet.',
+    coErrCard: 'Invalid card. Please check your details.',
+    coErrVerify: 'The card security check failed or was cancelled.',
+    coErrFailed: 'The payment failed. Please try again.',
+    coErrNetwork: 'Network error during payment.',
     chatLimit: 'You have reached the creation limit for now. Please try again in 30 minutes.',
     chatError: 'Our virtual atelier is having trouble visualising these new details. Feel free to rephrase or start a new canvas.',
   },
@@ -532,7 +652,12 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
   // Checkout Square (Web Payments SDK)
   const [showCheckout, setShowCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
-  const [orderResult, setOrderResult] = useState<{ amount: number; receiptUrl: string | null } | null>(null);
+  const [orderResult, setOrderResult] = useState<{ amount: number; receiptUrl: string | null; orderId: string | null } | null>(null);
+  // Code promo validé AVANT le paiement : le récapitulatif affiche alors le total exact.
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; percentOff: number } | null>(null);
+  const [promoStatus, setPromoStatus] = useState<'idle' | 'checking' | 'invalid'>('idle');
+  // Acceptation explicite des CGV et de la politique de retour avant le paiement.
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [checkoutForm, setCheckoutForm] = useState({
     name: '', email: '', phone: '',
     line1: '', line2: '', city: '', province: 'QC', postalCode: '', country: 'CA',
@@ -832,16 +957,61 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
     setIsCartOpen(false);
   };
 
+  const applyPromo = async () => {
+    const code = checkoutForm.promoCode.trim();
+    if (!code) return;
+    setPromoStatus('checking');
+    try {
+      const res = await fetch('/api/promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.valid) {
+        setAppliedPromo({ code: data.code, percentOff: Number(data.percentOff) });
+        setPromoStatus('idle');
+      } else {
+        setAppliedPromo(null);
+        setPromoStatus('invalid');
+      }
+    } catch {
+      setAppliedPromo(null);
+      setPromoStatus('invalid');
+    }
+  };
+
+  const removePromo = () => {
+    setAppliedPromo(null);
+    setPromoStatus('idle');
+    setCheckoutForm(prev => ({ ...prev, promoCode: '' }));
+  };
+
+  // Retour au panier pour corriger la commande (quantités, articles).
+  const backToCart = () => {
+    setShowCheckout(false);
+    setCheckoutError('');
+    setIsCartOpen(true);
+  };
+
   // Tokenise la carte via Square puis envoie le paiement au serveur.
   const submitPayment = async () => {
     setCheckoutError('');
     const f = checkoutForm;
     if (!f.name.trim() || !f.email.trim() || !f.line1.trim() || !f.city.trim() || !f.postalCode.trim() || !f.country.trim()) {
-      setCheckoutError("Veuillez remplir tous les champs requis (*).");
+      setCheckoutError(t.coErrRequired);
+      return;
+    }
+    if (f.promoCode.trim() && f.promoCode.trim().toUpperCase() !== appliedPromo?.code) {
+      setCheckoutError(t.coErrPromoPending);
+      return;
+    }
+    if (!acceptedTerms) {
+      setCheckoutError(t.coErrAccept);
       return;
     }
     if (!squareCardRef.current) {
-      setCheckoutError("Le formulaire de carte n'est pas encore prêt.");
+      setCheckoutError(t.coErrCardNotReady);
       return;
     }
     try {
@@ -849,7 +1019,7 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       const tokenResult = await squareCardRef.current.tokenize();
       if (tokenResult.status !== 'OK') {
         const detail = tokenResult.errors?.[0]?.message;
-        setCheckoutError(detail || "Carte invalide. Vérifiez vos informations.");
+        setCheckoutError(detail || t.coErrCard);
         return;
       }
 
@@ -859,9 +1029,7 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       if (squarePaymentsRef.current?.verifyBuyer) {
         try {
           const subtotal = cart.reduce((a, b) => a + (b.price * b.quantity), 0);
-          const shipping = shippingFor(subtotal);
-          const rate = estimateTaxRate(f.country, f.province);
-          const amountStr = ((subtotal + shipping) * (1 + rate / 100)).toFixed(2);
+          const amountStr = computeTotals(subtotal, f.country, f.province, appliedPromo?.percentOff || 0).total.toFixed(2);
           const parts = f.name.trim().split(/\s+/);
           const verify = await squarePaymentsRef.current.verifyBuyer(tokenResult.token, {
             amount: amountStr,
@@ -882,7 +1050,7 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
           verificationToken = verify?.token;
         } catch (verr) {
           console.error('verifyBuyer:', verr);
-          setCheckoutError("La vérification de sécurité de la carte a échoué ou a été annulée.");
+          setCheckoutError(t.coErrVerify);
           return;
         }
       }
@@ -904,20 +1072,23 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
             line1: f.line1.trim(), line2: f.line2.trim(), city: f.city.trim(),
             province: f.province.trim(), postalCode: f.postalCode.trim(), country: f.country.trim(),
           },
-          promoCode: f.promoCode.trim(),
+          promoCode: appliedPromo?.code || '',
         }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setCheckoutError(data.error || "Le paiement a échoué. Veuillez réessayer.");
+        setCheckoutError(data.error || t.coErrFailed);
         return;
       }
 
-      setOrderResult({ amount: data.amount, receiptUrl: data.receiptUrl || null });
+      setOrderResult({ amount: data.amount, receiptUrl: data.receiptUrl || null, orderId: data.orderId || null });
       setCart([]);
+      setAppliedPromo(null);
+      setAcceptedTerms(false);
+      setCheckoutForm(prev => ({ ...prev, promoCode: '' }));
     } catch (e) {
-      setCheckoutError("Erreur réseau lors du paiement.");
+      setCheckoutError(t.coErrNetwork);
     } finally {
       setIsCheckingOut(false);
     }
@@ -1432,7 +1603,7 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
         setChatMessages(prev => [
           ...prev,
           { role: 'bot', type: 'image', content: data.imageUrl },
-          { role: 'bot', type: 'text', content: 'Voici une nouvelle interprétation intégrant vos dernières envies. Si cette direction vous plaît, nous pouvons l\'affiner ensemble.' }
+          { role: 'bot', type: 'text', content: t.chatNewSketch }
         ]);
       } else {
         throw new Error("Format de réponse invalide.");
@@ -2619,12 +2790,10 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       {/* MODALE PAIEMENT SQUARE */}
       {showCheckout && (() => {
         const subtotal = cart.reduce((a, b) => a + (b.price * b.quantity), 0);
-        const shipping = shippingFor(subtotal);
-        const rate = estimateTaxRate(checkoutForm.country, checkoutForm.province);
-        const estTax = (subtotal + shipping) * rate / 100;
-        const estTotal = subtotal + shipping + estTax;
+        const { discount, shipping, rate, tax, total } = computeTotals(subtotal, checkoutForm.country, checkoutForm.province, appliedPromo?.percentOff || 0);
         const inputCls = "w-full border border-stone-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-[#C5A059] transition-colors";
         const labelCls = "block text-[10px] uppercase tracking-widest text-stone-500 mb-1.5";
+        const legalLinkCls = "underline underline-offset-2 text-stone-700 hover:text-[#C5A059]";
         return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={closeCheckout} />
@@ -2633,63 +2802,73 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#C5A059] font-medium">
                 <Lock size={12} /> {t.secureTransaction}
               </div>
-              <button onClick={closeCheckout}><X size={20}/></button>
+              <button onClick={closeCheckout} aria-label={t.coClose}><X size={20}/></button>
             </div>
 
             {orderResult ? (
               /* --- CONFIRMATION --- */
               <div className="p-10 text-center bg-stone-50">
                 <CheckCircle2 size={48} strokeWidth={1} className="mx-auto text-[#C5A059] mb-6" />
-                <h3 className="font-serif text-2xl uppercase tracking-widest mb-3">Merci !</h3>
-                <p className="text-sm text-stone-600 leading-relaxed mb-2">Votre paiement de <strong>{orderResult.amount.toFixed(2)} $ CAD</strong> a été confirmé.</p>
-                <p className="text-xs text-stone-500 mb-6">Un courriel de confirmation vous a été envoyé.</p>
+                <h3 className="font-serif text-2xl uppercase tracking-widest mb-3">{t.coThanks}</h3>
+                <p className="text-sm text-stone-600 leading-relaxed mb-2">{t.coPaid(orderResult.amount.toFixed(2))}</p>
+                {orderResult.orderId && (
+                  <p className="text-xs text-stone-500 mb-2">{t.coOrderNo} : <span className="font-mono">{orderResult.orderId}</span></p>
+                )}
+                <p className="text-xs text-stone-500 mb-6">{t.coEmailSent}</p>
                 {orderResult.receiptUrl && (
-                  <a href={orderResult.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-[10px] uppercase tracking-widest text-[#C5A059] border border-[#C5A059] px-6 py-3 hover:bg-[#C5A059] hover:text-white transition-colors mb-4">Voir mon reçu</a>
+                  <a href={orderResult.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-[10px] uppercase tracking-widest text-[#C5A059] border border-[#C5A059] px-6 py-3 hover:bg-[#C5A059] hover:text-white transition-colors mb-4">{t.coReceipt}</a>
                 )}
                 <div>
-                  <button onClick={closeCheckout} className="text-[10px] uppercase tracking-widest text-stone-400 hover:text-black transition-colors mt-2">Fermer</button>
+                  <button onClick={closeCheckout} className="text-[10px] uppercase tracking-widest text-stone-400 hover:text-black transition-colors mt-2">{t.coClose}</button>
                 </div>
               </div>
             ) : (
               /* --- FORMULAIRE --- */
               <div className="p-6 md:p-8 overflow-y-auto max-h-[82vh] bg-stone-50 space-y-5">
-                {/* Résumé */}
+                {/* Récapitulatif */}
                 <div className="bg-white border border-stone-200 p-4 space-y-1.5">
+                  <div className="flex justify-between items-baseline pb-2">
+                    <p className="text-[10px] uppercase tracking-widest text-stone-500">{t.coSummary}</p>
+                    <button type="button" onClick={backToCart} className="text-[10px] uppercase tracking-widest text-[#C5A059] hover:text-black transition-colors">{t.coEditCart}</button>
+                  </div>
                   {cart.map(item => (
-                    <div key={item.cartItemId} className="flex justify-between text-xs text-stone-600">
-                      <span>{item.quantity}× {item.name}{item.selectedColor ? ` (${item.selectedColor})` : ''}</span>
-                      <span>{(item.price * item.quantity).toFixed(2)} $</span>
+                    <div key={item.cartItemId} className="flex justify-between gap-4 text-xs text-stone-600">
+                      <span>{item.quantity} × {item.name}{item.selectedColor ? ` (${item.selectedColor})` : ''} <span className="text-stone-400">— {Number(item.price).toFixed(2)} $</span></span>
+                      <span className="shrink-0">{(item.price * item.quantity).toFixed(2)} $</span>
                     </div>
                   ))}
                   <div className="border-t border-stone-100 pt-2 mt-2 space-y-1">
-                    <div className="flex justify-between text-xs text-stone-500"><span>Sous-total</span><span>{subtotal.toFixed(2)} $</span></div>
+                    <div className="flex justify-between text-xs text-stone-500"><span>{t.coSubtotal}</span><span>{subtotal.toFixed(2)} $</span></div>
+                    {appliedPromo && discount > 0 && (
+                      <div className="flex justify-between text-xs text-[#C5A059]"><span>{t.coDiscount} ({appliedPromo.code}, −{appliedPromo.percentOff} %)</span><span>−{discount.toFixed(2)} $</span></div>
+                    )}
                     <div className="flex justify-between text-xs text-stone-500">
-                      <span>Livraison</span>
-                      <span>{shipping > 0 ? `${shipping.toFixed(2)} $` : 'Gratuite'}</span>
+                      <span>{t.coShipping}</span>
+                      <span>{shipping > 0 ? `${shipping.toFixed(2)} $` : t.coFree}</span>
                     </div>
-                    <div className="flex justify-between text-xs text-stone-500"><span>Taxes estimées{rate > 0 ? ` (${rate}%)` : ''}</span><span>{estTax.toFixed(2)} $</span></div>
-                    <div className="flex justify-between text-sm font-medium pt-1"><span>Total estimé</span><span className="text-[#C5A059]">{estTotal.toFixed(2)} $ CAD</span></div>
+                    <div className="flex justify-between text-xs text-stone-500"><span>{t.coTaxes}{rate > 0 ? ` (${rate} %)` : ''}</span><span>{tax.toFixed(2)} $</span></div>
+                    <div className="flex justify-between text-sm font-medium pt-1"><span>{t.coTotal}</span><span className="text-[#C5A059]">{total.toFixed(2)} $ CAD</span></div>
                   </div>
                   {shipping > 0 && (
-                    <p className="text-[10px] text-[#C5A059] pt-1">Ajoutez {(FREE_SHIPPING_MIN - subtotal).toFixed(2)} $ pour la livraison gratuite.</p>
+                    <p className="text-[10px] text-[#C5A059] pt-1">{t.coFreeShipHint((FREE_SHIPPING_MIN - subtotal).toFixed(2))}</p>
                   )}
-                  <p className="text-[9px] text-stone-400 pt-1">Taxes et rabais finaux calculés selon la province de livraison.</p>
+                  <p className="text-[9px] text-stone-400 pt-1">{t.coTaxNote}</p>
                 </div>
 
                 {/* Coordonnées */}
                 <div className="grid grid-cols-1 gap-3">
                   <div>
-                    <label className={labelCls}>Nom complet *</label>
-                    <input className={inputCls} value={checkoutForm.name} onChange={e => setCheckoutForm({ ...checkoutForm, name: e.target.value })} />
+                    <label className={labelCls}>{t.coName}</label>
+                    <input className={inputCls} autoComplete="name" value={checkoutForm.name} onChange={e => setCheckoutForm({ ...checkoutForm, name: e.target.value })} />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className={labelCls}>Courriel *</label>
-                      <input type="email" className={inputCls} value={checkoutForm.email} onChange={e => setCheckoutForm({ ...checkoutForm, email: e.target.value })} />
+                      <label className={labelCls}>{t.coEmail}</label>
+                      <input type="email" autoComplete="email" className={inputCls} value={checkoutForm.email} onChange={e => setCheckoutForm({ ...checkoutForm, email: e.target.value })} />
                     </div>
                     <div>
-                      <label className={labelCls}>Téléphone</label>
-                      <input type="tel" className={inputCls} value={checkoutForm.phone} onChange={e => setCheckoutForm({ ...checkoutForm, phone: e.target.value })} />
+                      <label className={labelCls}>{t.coPhone}</label>
+                      <input type="tel" autoComplete="tel" className={inputCls} value={checkoutForm.phone} onChange={e => setCheckoutForm({ ...checkoutForm, phone: e.target.value })} />
                     </div>
                   </div>
                 </div>
@@ -2697,36 +2876,34 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
                 {/* Adresse de livraison */}
                 <div className="grid grid-cols-1 gap-3">
                   <div>
-                    <label className={labelCls}>Adresse *</label>
-                    <input className={inputCls} value={checkoutForm.line1} onChange={e => setCheckoutForm({ ...checkoutForm, line1: e.target.value })} />
+                    <label className={labelCls}>{t.coAddress}</label>
+                    <input className={inputCls} autoComplete="address-line1" value={checkoutForm.line1} onChange={e => setCheckoutForm({ ...checkoutForm, line1: e.target.value })} />
                   </div>
                   <div>
-                    <label className={labelCls}>Appartement, suite (optionnel)</label>
-                    <input className={inputCls} value={checkoutForm.line2} onChange={e => setCheckoutForm({ ...checkoutForm, line2: e.target.value })} />
+                    <label className={labelCls}>{t.coAddress2}</label>
+                    <input className={inputCls} autoComplete="address-line2" value={checkoutForm.line2} onChange={e => setCheckoutForm({ ...checkoutForm, line2: e.target.value })} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={labelCls}>Ville *</label>
-                      <input className={inputCls} value={checkoutForm.city} onChange={e => setCheckoutForm({ ...checkoutForm, city: e.target.value })} />
+                      <label className={labelCls}>{t.coCity}</label>
+                      <input className={inputCls} autoComplete="address-level2" value={checkoutForm.city} onChange={e => setCheckoutForm({ ...checkoutForm, city: e.target.value })} />
                     </div>
                     <div>
-                      <label className={labelCls}>Code postal *</label>
-                      <input className={inputCls} value={checkoutForm.postalCode} onChange={e => setCheckoutForm({ ...checkoutForm, postalCode: e.target.value })} />
+                      <label className={labelCls}>{t.coPostal}</label>
+                      <input className={inputCls} autoComplete="postal-code" value={checkoutForm.postalCode} onChange={e => setCheckoutForm({ ...checkoutForm, postalCode: e.target.value })} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={labelCls}>Pays *</label>
+                      <label className={labelCls}>{t.coCountry}</label>
                       <select className={inputCls} value={checkoutForm.country} onChange={e => setCheckoutForm({ ...checkoutForm, country: e.target.value })}>
-                        <option value="CA">Canada</option>
-                        <option value="US">États-Unis</option>
-                        <option value="FR">France</option>
-                        <option value="BE">Belgique</option>
-                        <option value="CH">Suisse</option>
+                        {(['CA', 'US', 'FR', 'BE', 'CH'] as const).map(code => (
+                          <option key={code} value={code}>{t.coCountries[code]}</option>
+                        ))}
                       </select>
                     </div>
                     <div>
-                      <label className={labelCls}>Province / État</label>
+                      <label className={labelCls}>{t.coProvince}</label>
                       {checkoutForm.country === 'CA' ? (
                         <select className={inputCls} value={checkoutForm.province} onChange={e => setCheckoutForm({ ...checkoutForm, province: e.target.value })}>
                           {CA_PROVINCES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
@@ -2740,15 +2917,66 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
 
                 {/* Code promo */}
                 <div>
-                  <label className={labelCls}>Code promo (optionnel)</label>
-                  <input className={inputCls} value={checkoutForm.promoCode} onChange={e => setCheckoutForm({ ...checkoutForm, promoCode: e.target.value.toUpperCase() })} placeholder="Ex. BIENVENUE10" />
+                  <label className={labelCls}>{t.coPromo}</label>
+                  {appliedPromo ? (
+                    <div className="flex items-center justify-between gap-3 border border-[#C5A059]/40 bg-[#C5A059]/5 px-3 py-2.5">
+                      <span className="text-xs text-stone-700">{t.coPromoApplied(appliedPromo.code, appliedPromo.percentOff)}</span>
+                      <button type="button" onClick={removePromo} className="text-[10px] uppercase tracking-widest text-stone-400 hover:text-black transition-colors shrink-0">{t.coPromoRemove}</button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex gap-2">
+                        <input
+                          className={inputCls}
+                          value={checkoutForm.promoCode}
+                          onChange={e => { setPromoStatus('idle'); setCheckoutForm({ ...checkoutForm, promoCode: e.target.value.toUpperCase() }); }}
+                          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } }}
+                          placeholder="Ex. BIENVENUE10"
+                        />
+                        <button
+                          type="button"
+                          onClick={applyPromo}
+                          disabled={!checkoutForm.promoCode.trim() || promoStatus === 'checking'}
+                          className="shrink-0 border border-stone-300 bg-white px-4 text-[10px] uppercase tracking-widest text-stone-600 hover:border-[#C5A059] hover:text-[#C5A059] transition-colors disabled:opacity-50"
+                        >
+                          {promoStatus === 'checking' ? <Loader2 size={14} className="animate-spin" /> : t.coPromoApply}
+                        </button>
+                      </div>
+                      {promoStatus === 'invalid' && <p className="text-[11px] text-red-600 mt-1.5">{t.coPromoInvalid}</p>}
+                    </>
+                  )}
                 </div>
 
                 {/* Carte Square */}
                 <div>
-                  <label className={labelCls}>Carte de crédit *</label>
+                  <label className={labelCls}>{t.coCard}</label>
                   <div id="sq-card" className="border border-stone-300 bg-white p-3 min-h-[52px]" />
                 </div>
+
+                {/* Identification du commerçant (LPC art. 54.4) */}
+                <div className="bg-white border border-stone-200 p-4 text-[11px] text-stone-500 leading-relaxed">
+                  <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-1.5">{t.coSeller}</p>
+                  <p className="text-stone-700">{BUSINESS.legalName} <span className="text-stone-400">({BUSINESS.tradeName})</span></p>
+                  <p>{businessAddressLine()}</p>
+                  <p>{BUSINESS.phone && <>{BUSINESS.phone} · </>}<a href={`mailto:${BUSINESS.email}`} className={legalLinkCls}>{BUSINESS.email}</a></p>
+                </div>
+
+                {/* Acceptation des conditions */}
+                <label className="flex items-start gap-3 cursor-pointer text-xs text-stone-600 leading-relaxed">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={e => setAcceptedTerms(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#C5A059]"
+                  />
+                  <span>
+                    {t.coAcceptPre}
+                    <a href={LEGAL_URLS.terms} target="_blank" rel="noopener noreferrer" className={legalLinkCls}>{t.coAcceptTerms}</a>
+                    {t.coAcceptMid}
+                    <a href={LEGAL_URLS.returns} target="_blank" rel="noopener noreferrer" className={legalLinkCls}>{t.coAcceptReturns}</a>
+                    {t.coAcceptPost}
+                  </span>
+                </label>
 
                 {checkoutError && (
                   <p className="text-xs text-red-600 bg-red-50 border border-red-100 px-3 py-2">{checkoutError}</p>
@@ -2759,9 +2987,9 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
                   disabled={isCheckingOut}
                   className="w-full bg-[#1C1C1C] text-white py-4 text-[10px] uppercase tracking-[0.2em] font-medium hover:bg-[#C5A059] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                 >
-                  {isCheckingOut ? <Loader2 size={16} className="animate-spin" /> : <>Payer {estTotal.toFixed(2)} $</>}
+                  {isCheckingOut ? <Loader2 size={16} className="animate-spin" /> : <>{t.coPay(total.toFixed(2))}</>}
                 </button>
-                <p className="text-[9px] text-center text-stone-400 flex items-center justify-center gap-1"><Lock size={10} /> Paiement sécurisé par Square</p>
+                <p className="text-[9px] text-center text-stone-400 flex items-center justify-center gap-1"><Lock size={10} /> {t.coSecure}</p>
               </div>
             )}
           </div>
@@ -3188,6 +3416,10 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
               <p className="mt-6 text-stone-400 font-light max-w-xl text-sm leading-relaxed tracking-wide">
                 {t.atelierText}
               </p>
+              <p className="mt-4 text-stone-500 font-light max-w-xl text-xs leading-relaxed tracking-wide">
+                {t.atelierPrivacyPre}
+                <Link href={LEGAL_URLS.privacy} className="underline underline-offset-2 hover:text-[#C5A059] transition-colors">{t.atelierPrivacyLink}</Link>.
+              </p>
             </Reveal>
             <Reveal delay={200}>
                <button 
@@ -3281,15 +3513,18 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
                     <div className="absolute -inset-4 border border-[#C5A059]/20"></div>
                     <img 
                       src={latestImage} 
-                      alt={lang === 'en' ? 'AI-generated bespoke sketch' : 'Esquisse sur mesure générée par IA'} 
+                      alt={lang === 'en' ? 'AI-generated illustrative sketch' : 'Esquisse illustrative générée par IA'} 
                       className="w-auto h-auto max-w-full max-h-[500px] object-contain shadow-2xl shadow-black"
                     />
                   </div>
+                  <p className="mt-8 max-w-md text-center text-[10px] tracking-wide text-stone-400 font-light leading-relaxed">
+                    {t.sketchDisclaimer}
+                  </p>
                   <div className="mt-12 flex flex-col sm:flex-row items-center gap-6 opacity-90 hover:opacity-100 transition-opacity">
                     <button onClick={handleDownloadImage} className="text-[9px] uppercase tracking-[0.3em] font-light border border-white/20 hover:border-[#C5A059] px-6 py-3 rounded-full transition-all flex items-center gap-2 text-stone-300 hover:text-white">
                       <Download size={12} /> {t.download}
                     </button>
-                    <button onClick={() => window.location.href = "mailto:info@ameliaruby.com"} className="text-[9px] uppercase tracking-[0.3em] font-medium bg-[#C5A059] text-black hover:bg-white px-8 py-3 rounded-full transition-all flex items-center gap-2">
+                    <button onClick={() => window.location.href = `mailto:${BUSINESS.email}`} className="text-[9px] uppercase tracking-[0.3em] font-medium bg-[#C5A059] text-black hover:bg-white px-8 py-3 rounded-full transition-all flex items-center gap-2">
                       <Mail size={12} /> {t.requestQuote}
                     </button>
                   </div>
@@ -3658,16 +3893,19 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
             <div className="space-y-6">
               <p className="text-[9px] uppercase tracking-[0.4em] text-white/20 font-medium">{t.footerContact}</p>
               <div className="space-y-4">
-                <a href="mailto:info@ameliaruby.com" className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">info@ameliaruby.com</a>
-                <p className="text-[10px] uppercase tracking-[0.3em] font-light">{t.footerCity}</p>
+                <a href={`mailto:${BUSINESS.email}`} className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{BUSINESS.email}</a>
+                <p className="text-[10px] tracking-[0.15em] font-light leading-relaxed normal-case">
+                  {BUSINESS.legalName}<br />{businessAddressLine()}{BUSINESS.phone && <><br />{BUSINESS.phone}</>}
+                </p>
                 <button onClick={() => setView('admin')} className="text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{t.footerPrivateAccess}</button>
               </div>
             </div>
             <div className="space-y-6">
               <p className="text-[9px] uppercase tracking-[0.4em] text-white/20 font-medium">{t.footerLegal}</p>
               <div className="space-y-4">
-                <Link href="/politique-retour" className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{t.footerReturns}</Link>
-                <Link href="/politique-confidentialite" className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{t.footerPrivacy}</Link>
+                <Link href={LEGAL_URLS.terms} className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{t.footerTerms}</Link>
+                <Link href={LEGAL_URLS.returns} className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{t.footerReturns}</Link>
+                <Link href={LEGAL_URLS.privacy} className="block text-[10px] uppercase tracking-[0.3em] hover:text-[#C5A059] transition-colors font-light">{t.footerPrivacy}</Link>
               </div>
             </div>
           </div>

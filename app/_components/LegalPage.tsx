@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail, MapPin, Phone } from "lucide-react";
+import { BUSINESS, businessAddressLine, LEGAL_URLS } from "../_lib/business";
 
 export type Lang = "fr" | "en";
 
@@ -64,6 +65,8 @@ const CHROME = {
     back: "Retour à la collection",
     privacy: "Politique de confidentialité",
     returns: "Politique de retour et garantie",
+    terms: "Conditions générales de vente",
+    seller: "Entreprise vendeuse",
     rights: "© 2026 — Maison Amélia Ruby — Tous droits réservés",
     credit: "Création de Lavoie Digital",
     updatedLabel: "Dernière mise à jour",
@@ -72,30 +75,35 @@ const CHROME = {
     back: "Back to the collection",
     privacy: "Privacy Policy",
     returns: "Return & Warranty Policy",
+    terms: "Terms of Sale",
+    seller: "Selling company",
     rights: "© 2026 — Maison Amélia Ruby — All rights reserved",
     credit: "Created by Lavoie Digital",
     updatedLabel: "Last updated",
   },
 } as const;
 
-const EMAIL = "info@ameliaruby.com";
+const EMAIL = BUSINESS.email;
 
 export default function LegalPage({
   content,
   current,
 }: {
   content: Record<Lang, LegalContent>;
-  /** Page affichée — l'autre politique est proposée en bas de page. */
-  current: "privacy" | "returns";
+  /** Page affichée — les autres politiques sont proposées en bas de page. */
+  current: "privacy" | "returns" | "terms";
 }) {
   const [lang, setLang] = useStoredLang();
   const t = content[lang];
   const c = CHROME[lang];
 
-  const other =
-    current === "privacy"
-      ? { href: "/politique-retour", label: c.returns }
-      : { href: "/politique-confidentialite", label: c.privacy };
+  const others = (
+    [
+      { key: "terms", href: LEGAL_URLS.terms, label: c.terms },
+      { key: "returns", href: LEGAL_URLS.returns, label: c.returns },
+      { key: "privacy", href: LEGAL_URLS.privacy, label: c.privacy },
+    ] as const
+  ).filter((o) => o.key !== current);
 
   return (
     <div className="min-h-screen bg-[#FDFCFB] text-[#1C1C1C] font-sans flex flex-col selection:bg-[#C5A059] selection:text-white">
@@ -219,6 +227,18 @@ export default function LegalPage({
             </h2>
             <div className="w-10 h-[1px] bg-[#C5A059] my-6" />
             <p className="font-light leading-[1.9] text-white/60">{t.contactText}</p>
+            <div className="mt-8 space-y-2 text-sm font-light text-white/60">
+              <p className="text-[9px] uppercase tracking-[0.3em] text-[#C5A059]">{c.seller}</p>
+              <p className="text-white">{BUSINESS.legalName}</p>
+              <p className="flex items-start gap-3">
+                <MapPin size={13} strokeWidth={1.5} className="mt-1 shrink-0" /> {businessAddressLine()}
+              </p>
+              {BUSINESS.phone && (
+                <p className="flex items-center gap-3">
+                  <Phone size={13} strokeWidth={1.5} className="shrink-0" /> {BUSINESS.phone}
+                </p>
+              )}
+            </div>
             <a
               href={`mailto:${EMAIL}`}
               className="mt-8 inline-flex items-center gap-3 border border-white/15 px-8 py-4 text-[10px] uppercase tracking-[0.3em] font-light text-white hover:border-[#C5A059] hover:text-[#C5A059] transition-all"
@@ -235,12 +255,17 @@ export default function LegalPage({
             >
               <ArrowLeft size={13} strokeWidth={1.5} /> {c.back}
             </Link>
-            <Link
-              href={other.href}
-              className="text-[9px] uppercase tracking-[0.3em] font-light text-stone-500 hover:text-[#C5A059] transition-colors"
-            >
-              {other.label}
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
+              {others.map((o) => (
+                <Link
+                  key={o.key}
+                  href={o.href}
+                  className="text-[9px] uppercase tracking-[0.3em] font-light text-stone-500 hover:text-[#C5A059] transition-colors"
+                >
+                  {o.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </main>

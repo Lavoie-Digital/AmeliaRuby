@@ -1,19 +1,20 @@
 import type { Lang, LegalContent } from "../_components/LegalPage";
+import { BUSINESS, businessAddressLine } from "../_lib/business";
 
 export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
   fr: {
     eyebrow: "Maison Amélia Ruby",
     title: "Politique de confidentialité",
-    updated: "8 août 2026",
+    updated: "14 novembre 2026",
     intro: [
-      "La Maison Amélia Ruby (« Amélia Ruby », « nous ») accorde à vos renseignements personnels le même soin qu'à ses cuirs. La présente politique explique quels renseignements nous recueillons sur ameliaruby.com, pourquoi nous les recueillons, à qui nous les confions, combien de temps nous les conservons et quels sont vos droits.",
+      "La Maison Amélia Ruby (« Amélia Ruby », « nous ») accorde à vos renseignements personnels le même soin qu'à ses sacs. La présente politique explique quels renseignements nous recueillons sur ameliaruby.com, pourquoi nous les recueillons, à qui nous les confions, combien de temps nous les conservons et quels sont vos droits.",
       "Elle est rédigée conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, telle que modernisée par la Loi 25, et à la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) du Canada.",
     ],
     sections: [
       {
         heading: "Responsable de la protection des renseignements personnels",
         paragraphs: [
-          "La personne responsable de la protection des renseignements personnels au sein de la Maison Amélia Ruby est joignable par courriel à info@ameliaruby.com. La maison est établie à Montréal, au Québec.",
+          `La personne responsable de la protection des renseignements personnels d'Amélia Ruby est Amélie Purtell. Elle est joignable par courriel à ${BUSINESS.email}${BUSINESS.phone ? `, par téléphone au ${BUSINESS.phone}` : ""} ou par la poste au ${businessAddressLine()}.`,
           "Toute question, demande d'accès, de rectification ou de retrait de consentement doit être adressée à cette adresse.",
         ],
       },
@@ -26,8 +27,8 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
           "Identité et coordonnées : nom, adresse courriel, numéro de téléphone.",
           "Livraison et facturation : adresse, ville, province ou état, code postal, pays.",
           "Détails de commande : pièces commandées, montants, taxes, frais de livraison, code promotionnel utilisé, numéro de commande et numéro de suivi.",
-          "Communications : le contenu des messages que vous nous transmettez par le formulaire de contact ou par l'assistante de la boutique.",
-          "Atelier sur mesure : la description que vous rédigez pour faire générer une esquisse, ainsi que l'esquisse produite.",
+          "Communications : le contenu des messages que vous nous transmettez par le formulaire de contact ou par courriel.",
+          "Atelier virtuel : la description que vous rédigez pour faire générer une esquisse. Elle est transmise à Google pour produire l'esquisse ; Amélia Ruby ne conserve ni la description ni l'esquisse, à moins que vous ne nous les fassiez parvenir.",
           "Renseignements techniques : adresse IP, type de navigateur et d'appareil, pages consultées — utilisés uniquement pour la sécurité du site et la limitation des abus.",
         ],
         callout:
@@ -46,7 +47,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
           "Traiter, préparer et expédier vos commandes, et percevoir les taxes applicables.",
           "Vous informer de l'état de votre commande : confirmation, expédition, numéro de suivi.",
           "Répondre à vos questions et assurer le service après-vente, les retours et la garantie.",
-          "Générer, à votre demande, une esquisse de création sur mesure et en discuter avec vous.",
+          "Générer, à votre demande, une esquisse d'inspiration illustrative et, si vous nous la transmettez, en discuter avec vous.",
           "Prévenir la fraude et les abus, et assurer la sécurité du site.",
           "Respecter nos obligations légales, fiscales et comptables.",
           "Avec votre consentement, vous transmettre des nouvelles de la maison — consentement que vous pouvez retirer en tout temps.",
@@ -58,7 +59,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
       {
         heading: "Consentement",
         paragraphs: [
-          "En passant une commande, en nous écrivant ou en utilisant l'atelier sur mesure, vous consentez à ce que nous utilisions vos renseignements aux fins énoncées ci-dessus. Ce consentement est manifeste, libre et donné à des fins précises.",
+          "En passant une commande, en nous écrivant ou en utilisant l'atelier virtuel, vous consentez à ce que nous utilisions vos renseignements aux fins énoncées ci-dessus. Ce consentement est manifeste, libre et donné à des fins précises.",
           "Vous pouvez le retirer en tout temps en nous écrivant. Notez toutefois que certains renseignements demeurent nécessaires pour exécuter une commande en cours, honorer la garantie ou respecter une obligation légale de conservation.",
         ],
       },
@@ -71,7 +72,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
           "Square — traitement des paiements et facturation.",
           "Google Firebase (Firestore) — hébergement de la base de données des commandes, de l'inventaire et des suivis.",
           "SendGrid (Twilio) — envoi des courriels transactionnels : confirmation, expédition, réponse à vos messages.",
-          "Google (Gemini) — génération des esquisses de l'atelier sur mesure, à partir de la description que vous rédigez.",
+          "Google (API Gemini, modèle Imagen) — génération des esquisses de l'atelier virtuel, à partir de la description que vous rédigez. Ce traitement est également régi par les conditions et la politique de confidentialité de Google.",
           "Notre fournisseur d'hébergement web — exploitation technique du site ameliaruby.com.",
           "Les transporteurs (Postes Canada et autres selon la destination) — livraison de votre commande et suivi du colis.",
         ],
@@ -95,7 +96,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
         bullets: [
           "Renseignements liés à une commande : conservés le temps nécessaire à la garantie et au respect de nos obligations fiscales et comptables, soit jusqu'à sept ans.",
           "Messages reçus par le formulaire de contact : au plus vingt-quatre mois.",
-          "Descriptions et esquisses de l'atelier sur mesure : conservées seulement le temps de l'échange avec vous, sauf si elles servent à préparer une commande sur mesure.",
+          "Descriptions et esquisses de l'atelier virtuel : non conservées par Amélia Ruby ; elles ne demeurent que dans votre navigateur jusqu'à ce que vous quittiez la page. Si vous nous les transmettez pour un projet personnalisé, elles sont conservées le temps nécessaire à ce projet.",
           "Renseignements techniques utilisés pour la limitation des abus : quelques heures à quelques jours, puis supprimés automatiquement.",
         ],
         afterBullets: [
@@ -142,16 +143,16 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
   en: {
     eyebrow: "Maison Amélia Ruby",
     title: "Privacy Policy",
-    updated: "August 8, 2026",
+    updated: "November 14, 2026",
     intro: [
-      "Maison Amélia Ruby (“Amélia Ruby”, “we”) treats your personal information with the same care as its leathers. This policy explains what information we collect on ameliaruby.com, why we collect it, who we entrust it to, how long we keep it, and what your rights are.",
+      "Maison Amélia Ruby (“Amélia Ruby”, “we”) treats your personal information with the same care as its bags. This policy explains what information we collect on ameliaruby.com, why we collect it, who we entrust it to, how long we keep it, and what your rights are.",
       "It is written in accordance with Quebec's Act respecting the protection of personal information in the private sector, as modernized by Law 25, and with Canada's Personal Information Protection and Electronic Documents Act (PIPEDA).",
     ],
     sections: [
       {
         heading: "Privacy officer",
         paragraphs: [
-          "The person responsible for the protection of personal information at Maison Amélia Ruby can be reached by email at info@ameliaruby.com. The house is based in Montreal, Quebec.",
+          `The person responsible for the protection of personal information at Amélia Ruby is Amélie Purtell. She can be reached by email at ${BUSINESS.email}${BUSINESS.phone ? `, by phone at ${BUSINESS.phone}` : ""} or by mail at ${businessAddressLine()}.`,
           "Any question, or any request for access, correction or withdrawal of consent, should be sent to that address.",
         ],
       },
@@ -164,8 +165,8 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
           "Identity and contact details: name, email address, phone number.",
           "Shipping and billing: address, city, province or state, postal code, country.",
           "Order details: items ordered, amounts, taxes, shipping fees, promotional code used, order number and tracking number.",
-          "Communications: the content of the messages you send us through the contact form or the boutique assistant.",
-          "Bespoke atelier: the description you write to have a sketch generated, along with the resulting sketch.",
+          "Communications: the content of the messages you send us through the contact form or by email.",
+          "Virtual atelier: the description you write to have a sketch generated. It is sent to Google to produce the sketch; Amélia Ruby keeps neither the description nor the sketch unless you send them to us.",
           "Technical information: IP address, browser and device type, pages visited — used solely for site security and abuse prevention.",
         ],
         callout:
@@ -184,7 +185,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
           "To process, prepare and ship your orders, and collect applicable taxes.",
           "To keep you informed about your order: confirmation, shipment, tracking number.",
           "To answer your questions and provide after-sales service, returns and warranty support.",
-          "To generate, at your request, a bespoke design sketch and discuss it with you.",
+          "To generate, at your request, an illustrative inspiration sketch and, if you send it to us, discuss it with you.",
           "To prevent fraud and abuse, and keep the site secure.",
           "To meet our legal, tax and accounting obligations.",
           "With your consent, to send you news from the house — consent you may withdraw at any time.",
@@ -196,7 +197,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
       {
         heading: "Consent",
         paragraphs: [
-          "By placing an order, writing to us or using the bespoke atelier, you consent to our use of your information for the purposes set out above. This consent is express, freely given and limited to specific purposes.",
+          "By placing an order, writing to us or using the virtual atelier, you consent to our use of your information for the purposes set out above. This consent is express, freely given and limited to specific purposes.",
           "You may withdraw it at any time by writing to us. Please note that some information remains necessary to fulfil an order in progress, to honour the warranty, or to comply with a legal retention obligation.",
         ],
       },
@@ -209,7 +210,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
           "Square — payment processing and invoicing.",
           "Google Firebase (Firestore) — hosting of the order, inventory and tracking database.",
           "SendGrid (Twilio) — sending of transactional emails: confirmation, shipment, replies to your messages.",
-          "Google (Gemini) — generation of bespoke atelier sketches from the description you write.",
+          "Google (Gemini API, Imagen model) — generation of virtual atelier sketches from the description you write. This processing is also governed by Google's terms and privacy policy.",
           "Our web hosting provider — technical operation of ameliaruby.com.",
           "Carriers (Canada Post and others depending on destination) — delivery and parcel tracking.",
         ],
@@ -233,7 +234,7 @@ export const PRIVACY_POLICY: Record<Lang, LegalContent> = {
         bullets: [
           "Order-related information: kept as long as needed for the warranty and to meet our tax and accounting obligations, up to seven years.",
           "Messages received through the contact form: no more than twenty-four months.",
-          "Bespoke atelier descriptions and sketches: kept only for the duration of our exchange, unless they serve to prepare a bespoke order.",
+          "Virtual atelier descriptions and sketches: not stored by Amélia Ruby; they remain only in your browser until you leave the page. If you send them to us for a custom project, they are kept for as long as that project requires.",
           "Technical information used for abuse prevention: a few hours to a few days, then deleted automatically.",
         ],
         afterBullets: [

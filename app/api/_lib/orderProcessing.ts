@@ -3,6 +3,9 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { getAdminDb, inventoryCollection } from '../admin/_lib/firebase';
 import { BRAND_EMAIL, OWNER_EMAIL, SYSTEM_FROM_EMAIL } from './mail';
+import { BUSINESS, businessAddressLine, businessContactLine, LEGAL_URLS } from '../../_lib/business';
+
+const SITE_URL = 'https://ameliaruby.com';
 
 if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
@@ -35,6 +38,18 @@ export interface OrderData {
   mode: string;
   /** Lien du reçu Square (remplace la facture PDF Stripe). */
   receiptUrl?: string | null;
+  /** Détail des articles (prix unitaire en dollars) — pour la confirmation client. */
+  lineItems?: Array<{ name: string; quantity: number; unitPrice: number }>;
+  /** Ventilation du total, en dollars. */
+  totals?: {
+    subtotal: number;
+    discount: number;
+    shipping: number;
+    tax: number;
+    promoCode?: string | null;
+  };
+  /** Date de la commande (ISO). */
+  orderDate?: string;
 }
 
 // Échappe le HTML pour éviter toute injection via les champs saisis par le client.
@@ -144,29 +159,18 @@ export async function processOrderOnce(data: OrderData): Promise<{ processed: bo
   try { revalidatePath('/'); } catch {}
 
   // --- COURRIEL DE CONFIRMATION AU CLIENT ---
+  // Tient lieu d'exemplaire du contrat à distance (LPC art. 54.7) : identité
+  // du commerçant, détail des biens, ventilation du prix, livraison, et renvoi
+  // aux conditions de vente et à la politique de retour.
   try {
-    const emailHtml = `
-      <div style="font-family: 'Times New Roman', serif; max-width: 600px; margin: auto; padding: 50px 20px; color: #1C1C1C; background-color: #ffffff; border: 1px solid #f0f0f0;">
-        <div style="text-align: center;">
-          <h1 style="text-transform: uppercase; letter-spacing: 6px; font-weight: 300; font-size: 24px; margin-bottom: 10px;">Amélia Ruby</h1>
-          <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999; margin-bottom: 30px;">Marque québécoise</p>
-          <div style="height: 1px; background: #C5A059; width: 50px; margin: 0 auto 30px auto;"></div>
-        </div>
-        <p style="font-style: italic;">Bonjour ${escapeHtml(customerName)},</p>
-        <p style="line-height: 1.8;">C’est un privilège pour nous de savoir qu'un de nos sacs vous accompagnera bientôt. Votre commande est actuellement en cours de préparation.</p>
-        <p style="line-height: 1.8;"><strong>Un numéro de suivi vous sera transmis personnellement</strong> par courriel dès que votre colis aura été confié à notre transporteur.</p>
-        ${receiptUrl ? `<p style="text-align: center; margin-top: 30px;"><a href="${escapeHtml(receiptUrl)}" style="color: #C5A059; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Voir mon reçu</a></p>` : ''}
-        <p style="text-align: center; margin-top: 40px; font-size: 10px; color: #bbb; letter-spacing: 2px;">Marque québécoise</p>
-      </div>
-    `;
-
+    const { html, text } = buildCustomerConfirmation(data);
     await sgMail.send({
       to: customerEmail,
       from: { email: BRAND_EMAIL, name: 'Maison Amélia Ruby' },
       replyTo: BRAND_EMAIL,
-      subject: 'Merci de votre confiance — Maison Amélia Ruby',
-      text: `Bonjour ${customerName}, votre commande est en cours de préparation.`,
-      html: emailHtml,
+      subject: `Confirmation de votre commande — Maison Amélia Ruby`,
+      text,
+      html,
     });
     console.log(`✅ Courriel envoyé à ${customerEmail}`);
   } catch (emailError: any) {
@@ -293,4 +297,133 @@ export async function sendOwnerOrderNotification(data: OrderData): Promise<void>
       console.error('   Détail SendGrid:', JSON.stringify(ownerEmailError.response.body));
     }
   }
+}
+
+const money = (n: number) => `${n.toFixed(2)} $`;
+
+/**
+ * Construit la confirmation de commande envoyée au client (HTML + texte).
+ * Exportée pour pouvoir prévisualiser le gabarit sans passer de commande.
+ */
+export function buildCustomerConfirmation(data: OrderData): { html: string; text: string } {
+  const { orderId, customerName, amount, produits, shippingAddress, receiptUrl, lineItems, totals } = data;
+  const dateStr = new Date(data.orderDate || Date.now()).toLocaleString('fr-CA', {
+    timeZone: 'America/Toronto',
+    dateStyle: 'long',
+    timeStyle: 'short',
+  });
+
+  const row = (label: string, value: string, strong = false) => `
+    <tr>
+      <td style="padding: 4px 0; font-size: 13px; color: ${strong ? '#1C1C1C' : '#666'};${strong ? ' font-weight: bold;' : ''}">${label}</td>
+      <td style="padding: 4px 0; font-size: 13px; text-align: right; color: ${strong ? '#C5A059' : '#666'};${strong ? ' font-weight: bold;' : ''}">${value}</td>
+    </tr>`;
+
+  const itemsHtml = lineItems && lineItems.length > 0
+    ? lineItems.map((i) => row(
+        `${escapeHtml(i.quantity)} × ${escapeHtml(i.name)} <span style="color:#aaa;">(${money(i.unitPrice)} ch.)</span>`,
+        money(i.unitPrice * i.quantity)
+      )).join('')
+    : row(escapeHtml(produits) || '—', '');
+
+  const totalsHtml = totals
+    ? row('Sous-total', money(totals.subtotal)) +
+      (totals.discount > 0 ? row(`Rabais${totals.promoCode ? ` (${escapeHtml(totals.promoCode)})` : ''}`, `−${money(totals.discount)}`) : '') +
+      row('Livraison', totals.shipping > 0 ? money(totals.shipping) : 'Gratuite') +
+      row('Taxes (TPS/TVQ/TVH)', money(totals.tax))
+    : '';
+
+  const addressHtml = shippingAddress
+    ? `${escapeHtml(shippingAddress.nom || customerName)}<br />
+       ${escapeHtml(shippingAddress.ligne1 || '')}${shippingAddress.ligne2 ? '<br />' + escapeHtml(shippingAddress.ligne2) : ''}<br />
+       ${escapeHtml(shippingAddress.ville || '')} ${escapeHtml(shippingAddress.province || '')} ${escapeHtml(shippingAddress.codePostal || '')}<br />
+       ${escapeHtml(shippingAddress.pays || '')}`
+    : '—';
+
+  const label = (txt: string) =>
+    `<p style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #a8a29e; margin: 24px 0 8px 0;">${txt}</p>`;
+
+  const html = `
+    <div style="font-family: 'Times New Roman', serif; max-width: 600px; margin: auto; padding: 50px 20px; color: #1C1C1C; background-color: #ffffff; border: 1px solid #f0f0f0;">
+      <div style="text-align: center;">
+        <h1 style="text-transform: uppercase; letter-spacing: 6px; font-weight: 300; font-size: 24px; margin-bottom: 10px;">Amélia Ruby</h1>
+        <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 10px; color: #999; margin-bottom: 30px;">Confirmation de commande</p>
+        <div style="height: 1px; background: #C5A059; width: 50px; margin: 0 auto 30px auto;"></div>
+      </div>
+      <p style="font-style: italic;">Bonjour ${escapeHtml(customerName)},</p>
+      <p style="line-height: 1.8;">Merci de votre commande. Votre paiement a été accepté et votre commande est en cours de préparation. Ce courriel constitue la confirmation de votre achat : nous vous invitons à le conserver.</p>
+      <p style="line-height: 1.8;"><strong>Un numéro de suivi vous sera transmis</strong> par courriel dès que votre colis aura été confié à notre transporteur.</p>
+
+      ${label('Commande')}
+      <p style="font-size: 13px; margin: 0; line-height: 1.7;">N° ${escapeHtml(orderId)}<br />${escapeHtml(dateStr)}</p>
+
+      ${label('Détail')}
+      <table style="width: 100%; border-collapse: collapse;">
+        ${itemsHtml}
+        <tr><td colspan="2" style="border-top: 1px solid #eee; padding-top: 6px;"></td></tr>
+        ${totalsHtml}
+        ${row('Total payé', `${money(amount)} CAD`, true)}
+      </table>
+
+      ${label('Adresse de livraison')}
+      <p style="font-size: 13px; margin: 0; line-height: 1.7;">${addressHtml}</p>
+
+      ${label('Retours et garanties')}
+      <p style="font-size: 13px; margin: 0; line-height: 1.7;">Retours de convenance acceptés dans les 7 jours suivant la réception et garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales prévues par la Loi sur la protection du consommateur. Consultez nos <a href="${SITE_URL}${LEGAL_URLS.terms}" style="color: #C5A059;">conditions générales de vente</a> et notre <a href="${SITE_URL}${LEGAL_URLS.returns}" style="color: #C5A059;">politique de retour et garantie</a>.</p>
+
+      ${receiptUrl ? `<p style="text-align: center; margin-top: 30px;"><a href="${escapeHtml(receiptUrl)}" style="color: #C5A059; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Voir mon reçu de paiement</a></p>` : ''}
+
+      <div style="border-top: 1px solid #f0f0f0; margin-top: 36px; padding-top: 20px; font-size: 11px; color: #999; line-height: 1.7; text-align: center;">
+        ${escapeHtml(BUSINESS.legalName)} (${escapeHtml(BUSINESS.tradeName)})<br />
+        ${escapeHtml(businessAddressLine())}<br />
+        ${escapeHtml(businessContactLine())}
+      </div>
+    </div>
+  `;
+
+  const textLines = [
+    `Bonjour ${customerName},`,
+    '',
+    'Merci de votre commande. Votre paiement a été accepté et votre commande est en cours de préparation. Conservez ce courriel : il constitue la confirmation de votre achat.',
+    '',
+    `Commande n° ${orderId}`,
+    `Date : ${dateStr}`,
+    '',
+    ...(lineItems && lineItems.length > 0
+      ? lineItems.map((i) => `${i.quantity} × ${i.name} (${money(i.unitPrice)} ch.) : ${money(i.unitPrice * i.quantity)}`)
+      : [produits]),
+    ...(totals
+      ? [
+          `Sous-total : ${money(totals.subtotal)}`,
+          ...(totals.discount > 0 ? [`Rabais${totals.promoCode ? ` (${totals.promoCode})` : ''} : -${money(totals.discount)}`] : []),
+          `Livraison : ${totals.shipping > 0 ? money(totals.shipping) : 'Gratuite'}`,
+          `Taxes : ${money(totals.tax)}`,
+        ]
+      : []),
+    `Total payé : ${money(amount)} CAD`,
+    '',
+    ...(shippingAddress
+      ? [
+          'Livraison :',
+          shippingAddress.nom || customerName,
+          shippingAddress.ligne1 || '',
+          ...(shippingAddress.ligne2 ? [shippingAddress.ligne2] : []),
+          `${shippingAddress.ville || ''} ${shippingAddress.province || ''} ${shippingAddress.codePostal || ''}`.trim(),
+          shippingAddress.pays || '',
+          '',
+        ]
+      : []),
+    'Un numéro de suivi vous sera transmis dès l\'expédition.',
+    '',
+    'Retours de convenance dans les 7 jours suivant la réception; garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales.',
+    `Conditions de vente : ${SITE_URL}${LEGAL_URLS.terms}`,
+    `Politique de retour et garantie : ${SITE_URL}${LEGAL_URLS.returns}`,
+    ...(receiptUrl ? [`Reçu de paiement : ${receiptUrl}`] : []),
+    '',
+    `${BUSINESS.legalName} (${BUSINESS.tradeName})`,
+    businessAddressLine(),
+    businessContactLine(),
+  ];
+
+  return { html, text: textLines.join('\n') };
 }
