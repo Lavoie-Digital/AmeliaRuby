@@ -412,7 +412,8 @@ const translations = {
     coSecure: 'Paiement sécurisé par Square',
     coErrRequired: 'Veuillez remplir tous les champs requis (*).',
     coErrAccept: 'Veuillez accepter les conditions générales de vente et la politique de retour.',
-    coErrPromoPending: 'Appliquez ou effacez le code promo avant de payer.',
+    coPromoAutoApplied: 'Code promo appliqué. Vérifiez le nouveau total, puis cliquez de nouveau sur Payer.',
+    coPromoExpiredAtPay: "Ce code promo n'est plus valide. Aucun montant n'a été débité. Retirez-le ou essayez un autre code.",
     coErrCardNotReady: "Le formulaire de carte n'est pas encore prêt.",
     coErrCard: 'Carte invalide. Vérifiez vos informations.',
     coErrVerify: 'La vérification de sécurité de la carte a échoué ou a été annulée.',
@@ -576,7 +577,8 @@ const translations = {
     coSecure: 'Secure payment by Square',
     coErrRequired: 'Please fill in all required fields (*).',
     coErrAccept: 'Please accept the terms of sale and the return policy.',
-    coErrPromoPending: 'Apply or clear the promo code before paying.',
+    coPromoAutoApplied: 'Promo code applied. Check the new total, then click Pay again.',
+    coPromoExpiredAtPay: 'This promo code is no longer valid. You were not charged. Remove it or try another code.',
     coErrCardNotReady: 'The card form is not ready yet.',
     coErrCard: 'Invalid card. Please check your details.',
     coErrVerify: 'The card security check failed or was cancelled.',
@@ -957,9 +959,10 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
     setIsCartOpen(false);
   };
 
-  const applyPromo = async () => {
+  // Retourne true si le code est valide et appliqué.
+  const applyPromo = async (): Promise<boolean> => {
     const code = checkoutForm.promoCode.trim();
-    if (!code) return;
+    if (!code) return false;
     setPromoStatus('checking');
     try {
       const res = await fetch('/api/promo', {
@@ -971,13 +974,15 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       if (res.ok && data.valid) {
         setAppliedPromo({ code: data.code, percentOff: Number(data.percentOff) });
         setPromoStatus('idle');
-      } else {
-        setAppliedPromo(null);
-        setPromoStatus('invalid');
+        return true;
       }
+      setAppliedPromo(null);
+      setPromoStatus('invalid');
+      return false;
     } catch {
       setAppliedPromo(null);
       setPromoStatus('invalid');
+      return false;
     }
   };
 
@@ -1002,8 +1007,11 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       setCheckoutError(t.coErrRequired);
       return;
     }
+    // Code saisi mais pas encore appliqué : on l'applique automatiquement, puis on
+    // laisse le client voir le nouveau total avant de payer (LPC art. 54.4).
     if (f.promoCode.trim() && f.promoCode.trim().toUpperCase() !== appliedPromo?.code) {
-      setCheckoutError(t.coErrPromoPending);
+      const ok = await applyPromo();
+      setCheckoutError(ok ? t.coPromoAutoApplied : t.coPromoInvalid);
       return;
     }
     if (!acceptedTerms) {
@@ -1077,6 +1085,13 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       });
 
       const data = await res.json().catch(() => ({}));
+      if (data.promoInvalid) {
+        // Le code a expiré / été épuisé pendant le paiement : rien n'a été débité.
+        setAppliedPromo(null);
+        setPromoStatus('invalid');
+        setCheckoutError(t.coPromoExpiredAtPay);
+        return;
+      }
       if (!res.ok || !data.success) {
         setCheckoutError(data.error || t.coErrFailed);
         return;
@@ -1185,7 +1200,9 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       if (Number.isFinite(m) && m > 0) payload.maxRedemptions = Math.floor(m);
     }
     if (newPromo.expiresAt) {
-      const ts = Math.floor(new Date(newPromo.expiresAt).getTime() / 1000);
+      // « AAAA-MM-JJ » seul serait lu comme minuit UTC (= la veille à 19 h au
+      // Québec). Le code reste valide jusqu'à la fin de la journée choisie, heure locale.
+      const ts = Math.floor(new Date(`${newPromo.expiresAt}T23:59:59`).getTime() / 1000);
       if (ts > Math.floor(Date.now() / 1000)) payload.expiresAt = ts;
     }
 

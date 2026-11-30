@@ -90,6 +90,14 @@ export async function POST(request: Request) {
 
     // --- Rabais (code promo, portée commande) ---
     const promo = await resolvePromo(promoInput);
+    // Le client a vu un total avec rabais : si le code n'est plus valide (expiré,
+    // épuisé, désactivé entre-temps), on refuse plutôt que de débiter le plein prix.
+    if (promoInput?.trim() && !promo) {
+      return NextResponse.json(
+        { error: 'Ce code promo n\'est plus valide. Aucun montant n\'a été débité.', promoInvalid: true },
+        { status: 409 }
+      );
+    }
     const discounts: Square.OrderLineItemDiscount[] | undefined = promo
       ? [
           {
