@@ -412,7 +412,7 @@ const translations = {
     coSecure: 'Paiement sécurisé par Square',
     coErrRequired: 'Veuillez remplir tous les champs requis (*).',
     coErrAccept: 'Veuillez accepter les conditions générales de vente et la politique de retour.',
-    coPromoAutoApplied: 'Code promo appliqué. Vérifiez le nouveau total, puis cliquez de nouveau sur Payer.',
+    coErrPromoPending: 'Appliquez ou effacez le code promo avant de payer.',
     coPromoExpiredAtPay: "Ce code promo n'est plus valide. Aucun montant n'a été débité. Retirez-le ou essayez un autre code.",
     coErrCardNotReady: "Le formulaire de carte n'est pas encore prêt.",
     coErrCard: 'Carte invalide. Vérifiez vos informations.',
@@ -577,7 +577,7 @@ const translations = {
     coSecure: 'Secure payment by Square',
     coErrRequired: 'Please fill in all required fields (*).',
     coErrAccept: 'Please accept the terms of sale and the return policy.',
-    coPromoAutoApplied: 'Promo code applied. Check the new total, then click Pay again.',
+    coErrPromoPending: 'Apply or clear the promo code before paying.',
     coPromoExpiredAtPay: 'This promo code is no longer valid. You were not charged. Remove it or try another code.',
     coErrCardNotReady: 'The card form is not ready yet.',
     coErrCard: 'Invalid card. Please check your details.',
@@ -1007,11 +1007,8 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       setCheckoutError(t.coErrRequired);
       return;
     }
-    // Code saisi mais pas encore appliqué : on l'applique automatiquement, puis on
-    // laisse le client voir le nouveau total avant de payer (LPC art. 54.4).
     if (f.promoCode.trim() && f.promoCode.trim().toUpperCase() !== appliedPromo?.code) {
-      const ok = await applyPromo();
-      setCheckoutError(ok ? t.coPromoAutoApplied : t.coPromoInvalid);
+      setCheckoutError(t.coErrPromoPending);
       return;
     }
     if (!acceptedTerms) {
