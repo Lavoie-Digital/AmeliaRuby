@@ -3,7 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { getAdminDb, inventoryCollection } from '../admin/_lib/firebase';
 import { BRAND_EMAIL, OWNER_EMAIL, SYSTEM_FROM_EMAIL } from './mail';
-import { BUSINESS, businessAddressLine, businessContactLine, LEGAL_URLS } from '../../_lib/business';
+import { BUSINESS, businessAddressLine, businessContactLine, LEGAL_URLS, RETURN_NOTICE } from '../../_lib/business';
 
 const SITE_URL = 'https://ameliaruby.com';
 
@@ -50,6 +50,10 @@ export interface OrderData {
   };
   /** Date de la commande (ISO). */
   orderDate?: string;
+  /** Langue du site au moment de la commande. */
+  lang?: 'fr' | 'en';
+  /** Preuve d'acceptation de la politique de retour (case cochée au checkout). */
+  returnPolicyAccepted?: { version: string; acceptedAt: string } | null;
 }
 
 // Échappe le HTML pour éviter toute injection via les champs saisis par le client.
@@ -81,6 +85,7 @@ export async function processOrderOnce(data: OrderData): Promise<{ processed: bo
     shippingAddress,
     mode,
     receiptUrl,
+    returnPolicyAccepted,
   } = data;
 
   if (!customerEmail) {
@@ -111,6 +116,7 @@ export async function processOrderOnce(data: OrderData): Promise<{ processed: bo
         mode,
         commandeId: orderId,
         recuUrl: receiptUrl || null,
+        politiqueRetourAcceptee: returnPolicyAccepted || null,
         traite: true,
         adresseLivraison: shippingAddress
           ? {
@@ -368,8 +374,9 @@ export function buildCustomerConfirmation(data: OrderData): { html: string; text
       ${label('Adresse de livraison')}
       <p style="font-size: 13px; margin: 0; line-height: 1.7;">${addressHtml}</p>
 
-      ${label('Retours et garanties')}
-      <p style="font-size: 13px; margin: 0; line-height: 1.7;">Retours de convenance acceptés dans les 7 jours suivant la réception et garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales prévues par la Loi sur la protection du consommateur. Consultez nos <a href="${SITE_URL}${LEGAL_URLS.terms}" style="color: #C5A059;">conditions générales de vente</a> et notre <a href="${SITE_URL}${LEGAL_URLS.returns}" style="color: #C5A059;">politique de retour et garantie</a>.</p>
+      ${label('Politique de retour')}
+      <p style="font-size: 13px; margin: 0 0 10px; line-height: 1.7; padding: 12px 14px; border-left: 2px solid #C5A059; background: #faf8f3;">${escapeHtml(RETURN_NOTICE.fr)}${data.lang === 'en' ? `<br /><br /><em>${escapeHtml(RETURN_NOTICE.en)}</em>` : ''}</p>
+      <p style="font-size: 13px; margin: 0; line-height: 1.7;">Nos sacs bénéficient aussi d'une garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales prévues par la Loi sur la protection du consommateur. Pour un défaut ou un dommage constaté à la livraison, écrivez-nous dès que possible avec des photos de l'article et de l'emballage. Consultez nos <a href="${SITE_URL}${LEGAL_URLS.terms}" style="color: #C5A059;">conditions générales de vente</a> et notre <a href="${SITE_URL}${LEGAL_URLS.returns}" style="color: #C5A059;">politique de retour et garantie</a>.</p>
 
       ${receiptUrl ? `<p style="text-align: center; margin-top: 30px;"><a href="${escapeHtml(receiptUrl)}" style="color: #C5A059; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Voir mon reçu de paiement</a></p>` : ''}
 
@@ -415,7 +422,11 @@ export function buildCustomerConfirmation(data: OrderData): { html: string; text
       : []),
     'Un numéro de suivi vous sera transmis dès l\'expédition.',
     '',
-    'Retours de convenance dans les 7 jours suivant la réception; garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales.',
+    'POLITIQUE DE RETOUR',
+    RETURN_NOTICE.fr,
+    ...(data.lang === 'en' ? ['', RETURN_NOTICE.en] : []),
+    '',
+    'Garantie commerciale de 6 mois contre les défauts de fabrication, en plus des garanties légales.',
     `Conditions de vente : ${SITE_URL}${LEGAL_URLS.terms}`,
     `Politique de retour et garantie : ${SITE_URL}${LEGAL_URLS.returns}`,
     ...(receiptUrl ? [`Reçu de paiement : ${receiptUrl}`] : []),

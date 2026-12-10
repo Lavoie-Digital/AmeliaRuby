@@ -5,6 +5,7 @@ import { getSquareClient, getLocationId, getTaxRate, taxPercentageString } from 
 import { getAdminDb } from '../admin/_lib/firebase';
 import { processOrderOnce, type OrderData } from '../_lib/orderProcessing';
 import { resolvePromo } from '../_lib/promo';
+import { RETURN_POLICY_VERSION } from '../../_lib/business';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,6 +73,16 @@ export async function POST(request: Request) {
     if (!customer.email) {
       return NextResponse.json({ error: 'Courriel requis.' }, { status: 400 });
     }
+    // La politique de retour doit avoir été acceptée (case obligatoire) avant
+    // tout débit. Une version périmée signifie une page ouverte avant la mise
+    // à jour de la politique : on demande de recharger.
+    if (body.acceptedReturnPolicy !== RETURN_POLICY_VERSION) {
+      return NextResponse.json(
+        { error: 'Veuillez recharger la page et confirmer avoir pris connaissance de la politique de retour. / Please reload the page and confirm that you have read the return policy.' },
+        { status: 400 }
+      );
+    }
+    const customerLang: 'fr' | 'en' = body.lang === 'en' ? 'en' : 'fr';
 
     const client = getSquareClient();
     const locationId = await getLocationId();
@@ -185,6 +196,7 @@ export async function POST(request: Request) {
       taxes,
       metadata: {
         produits: orderDescription.slice(0, 255),
+        politique_retour_acceptee: RETURN_POLICY_VERSION,
       },
     };
 
@@ -303,6 +315,8 @@ export async function POST(request: Request) {
         : null,
       mode,
       receiptUrl: payment.receiptUrl || null,
+      lang: customerLang,
+      returnPolicyAccepted: { version: RETURN_POLICY_VERSION, acceptedAt: new Date().toISOString() },
     };
 
     // Copie de secours pour le webhook (au cas où il arrive avant/après).

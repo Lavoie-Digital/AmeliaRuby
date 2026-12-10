@@ -5,7 +5,7 @@ export const TERMS_OF_SALE: Record<Lang, LegalContent> = {
   fr: {
     eyebrow: "Maison Amélia Ruby",
     title: "Conditions générales de vente",
-    updated: "14 novembre 2026",
+    updated: "10 décembre 2026",
     intro: [
       "Les présentes conditions s'appliquent aux achats effectués sur ameliaruby.com. Elles vous informent, avant votre commande, des modalités de vente, de paiement, de livraison, d'annulation et de retour.",
       "Elles ne limitent aucun des droits que vous accorde la Loi sur la protection du consommateur du Québec ou toute autre loi applicable. En cas de contradiction, la loi prévaut.",
@@ -70,7 +70,7 @@ export const TERMS_OF_SALE: Record<Lang, LegalContent> = {
       {
         heading: "Retours et garanties",
         paragraphs: [
-          "Nous acceptons les retours de convenance dans les 7 jours suivant la réception, selon les conditions de notre Politique de retour et garantie. Nos sacs bénéficient également d'une garantie commerciale de six mois contre les défauts de fabrication.",
+          "Aucun remboursement n'est accordé pour un changement d'idée ou une préférence personnelle (couleur, dimensions, modèle, bandoulière, etc.) lorsque le produit est conforme à sa description. Nous offrons un échange ou un crédit boutique uniquement, sur demande dans les 7 jours suivant la réception et après autorisation préalable, selon les conditions de notre Politique de retour et garantie. Les frais de retour et de réexpédition sont à la charge du client, et les frais d'expédition initiaux ne sont pas remboursables pour ces retours. Nos sacs bénéficient également d'une garantie commerciale de six mois contre les défauts de fabrication.",
           "Ces conditions s'ajoutent aux garanties légales prévues par la Loi sur la protection du consommateur (notamment les articles 37 et 38), qui s'appliquent sans frais : un bien doit pouvoir servir à l'usage auquel il est normalement destiné pendant une durée raisonnable et être conforme à sa description.",
         ],
       },
@@ -101,7 +101,7 @@ export const TERMS_OF_SALE: Record<Lang, LegalContent> = {
   en: {
     eyebrow: "Maison Amélia Ruby",
     title: "Terms of Sale",
-    updated: "November 14, 2026",
+    updated: "December 10, 2026",
     intro: [
       "These terms apply to purchases made on ameliaruby.com. They inform you, before you order, of the terms of sale, payment, delivery, cancellation and return.",
       "They do not limit any of the rights granted to you by Quebec's Consumer Protection Act or any other applicable law. In the event of a conflict, the law prevails.",
@@ -166,7 +166,7 @@ export const TERMS_OF_SALE: Record<Lang, LegalContent> = {
       {
         heading: "Returns and warranties",
         paragraphs: [
-          "We accept change-of-mind returns within 7 days of receipt, under the terms of our Return & Warranty Policy. Our bags also come with a six-month commercial warranty against manufacturing defects.",
+          "No refund is given for a change of mind or personal preference (colour, size, model, strap, etc.) when the product conforms to its description. We offer an exchange or store credit only, on request within 7 days of receipt and with prior authorization, under the terms of our Return & Warranty Policy. Return and reshipping costs are the customer's responsibility, and original shipping costs are non-refundable for these returns. Our bags also come with a six-month commercial warranty against manufacturing defects.",
           "These terms are in addition to the legal warranties provided for in the Consumer Protection Act (in particular sections 37 and 38), which apply at no cost: goods must be fit for their ordinary use for a reasonable length of time and conform to their description.",
         ],
       },

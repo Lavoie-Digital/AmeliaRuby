@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { BUSINESS, businessAddressLine, LEGAL_URLS } from '../_lib/business';
+import { BUSINESS, businessAddressLine, LEGAL_URLS, RETURN_NOTICE, RETURN_POLICY_VERSION } from '../_lib/business';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShoppingBag, X, Loader2, Lock,
@@ -405,13 +405,15 @@ const translations = {
     coSeller: 'Vendu par',
     coAcceptPre: "J'ai lu et j'accepte les ",
     coAcceptTerms: 'conditions générales de vente',
-    coAcceptMid: ' et la ',
-    coAcceptReturns: 'politique de retour et garantie',
     coAcceptPost: '.',
+    coReturnsTitle: 'Politique de retour',
+    coReturnsLink: 'Lire la politique de retour complète',
+    coAcceptReturns: "J'ai pris connaissance de la politique de retour et je comprends qu'aucun remboursement n'est accordé pour un changement d'idée ou une préférence personnelle (couleur, dimensions, modèle, bandoulière).",
     coPay: (amount: string) => `Payer ${amount} $`,
     coSecure: 'Paiement sécurisé par Square',
     coErrRequired: 'Veuillez remplir tous les champs requis (*).',
-    coErrAccept: 'Veuillez accepter les conditions générales de vente et la politique de retour.',
+    coErrAccept: 'Veuillez accepter les conditions générales de vente.',
+    coErrAcceptReturns: 'Veuillez confirmer avoir pris connaissance de la politique de retour.',
     coErrPromoPending: 'Appliquez ou effacez le code promo avant de payer.',
     coPromoExpiredAtPay: "Ce code promo n'est plus valide. Aucun montant n'a été débité. Retirez-le ou essayez un autre code.",
     coErrCardNotReady: "Le formulaire de carte n'est pas encore prêt.",
@@ -570,13 +572,15 @@ const translations = {
     coSeller: 'Sold by',
     coAcceptPre: 'I have read and accept the ',
     coAcceptTerms: 'terms of sale',
-    coAcceptMid: ' and the ',
-    coAcceptReturns: 'return & warranty policy',
     coAcceptPost: '.',
+    coReturnsTitle: 'Return policy',
+    coReturnsLink: 'Read the full return policy',
+    coAcceptReturns: 'I have read the return policy and I understand that no refund is given for a change of mind or personal preference (colour, size, model, strap).',
     coPay: (amount: string) => `Pay $${amount}`,
     coSecure: 'Secure payment by Square',
     coErrRequired: 'Please fill in all required fields (*).',
-    coErrAccept: 'Please accept the terms of sale and the return policy.',
+    coErrAccept: 'Please accept the terms of sale.',
+    coErrAcceptReturns: 'Please confirm that you have read the return policy.',
     coErrPromoPending: 'Apply or clear the promo code before paying.',
     coPromoExpiredAtPay: 'This promo code is no longer valid. You were not charged. Remove it or try another code.',
     coErrCardNotReady: 'The card form is not ready yet.',
@@ -660,6 +664,8 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
   const [promoStatus, setPromoStatus] = useState<'idle' | 'checking' | 'invalid'>('idle');
   // Acceptation explicite des CGV et de la politique de retour avant le paiement.
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Case distincte, obligatoire : prise de connaissance de la politique de retour.
+  const [acceptedReturns, setAcceptedReturns] = useState(false);
   const [checkoutForm, setCheckoutForm] = useState({
     name: '', email: '', phone: '',
     line1: '', line2: '', city: '', province: 'QC', postalCode: '', country: 'CA',
@@ -1015,6 +1021,10 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       setCheckoutError(t.coErrAccept);
       return;
     }
+    if (!acceptedReturns) {
+      setCheckoutError(t.coErrAcceptReturns);
+      return;
+    }
     if (!squareCardRef.current) {
       setCheckoutError(t.coErrCardNotReady);
       return;
@@ -1078,6 +1088,8 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
             province: f.province.trim(), postalCode: f.postalCode.trim(), country: f.country.trim(),
           },
           promoCode: appliedPromo?.code || '',
+          acceptedReturnPolicy: acceptedReturns ? RETURN_POLICY_VERSION : null,
+          lang,
         }),
       });
 
@@ -1098,6 +1110,7 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
       setCart([]);
       setAppliedPromo(null);
       setAcceptedTerms(false);
+      setAcceptedReturns(false);
       setCheckoutForm(prev => ({ ...prev, promoCode: '' }));
     } catch (e) {
       setCheckoutError(t.coErrNetwork);
@@ -2975,6 +2988,13 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
                   <p>{BUSINESS.phone && <>{BUSINESS.phone} · </>}<a href={`mailto:${BUSINESS.email}`} className={legalLinkCls}>{BUSINESS.email}</a></p>
                 </div>
 
+                {/* Politique de retour présentée avant le paiement */}
+                <div className="bg-white border border-[#C5A059]/40 p-4 text-[11px] text-stone-600 leading-relaxed">
+                  <p className="text-[10px] uppercase tracking-widest text-[#C5A059] mb-1.5">{t.coReturnsTitle}</p>
+                  <p>{RETURN_NOTICE[lang]}</p>
+                  <a href={LEGAL_URLS.returns} target="_blank" rel="noopener noreferrer" className={`${legalLinkCls} inline-block mt-2`}>{t.coReturnsLink}</a>
+                </div>
+
                 {/* Acceptation des conditions */}
                 <label className="flex items-start gap-3 cursor-pointer text-xs text-stone-600 leading-relaxed">
                   <input
@@ -2986,10 +3006,17 @@ export default function App({ initialProducts = null }: { initialProducts?: any[
                   <span>
                     {t.coAcceptPre}
                     <a href={LEGAL_URLS.terms} target="_blank" rel="noopener noreferrer" className={legalLinkCls}>{t.coAcceptTerms}</a>
-                    {t.coAcceptMid}
-                    <a href={LEGAL_URLS.returns} target="_blank" rel="noopener noreferrer" className={legalLinkCls}>{t.coAcceptReturns}</a>
                     {t.coAcceptPost}
                   </span>
+                </label>
+                <label className="flex items-start gap-3 cursor-pointer text-xs text-stone-600 leading-relaxed">
+                  <input
+                    type="checkbox"
+                    checked={acceptedReturns}
+                    onChange={e => setAcceptedReturns(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#C5A059]"
+                  />
+                  <span>{t.coAcceptReturns}</span>
                 </label>
 
                 {checkoutError && (

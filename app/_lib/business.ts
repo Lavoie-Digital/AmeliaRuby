@@ -43,3 +43,20 @@ export const LEGAL_URLS = {
   returns: "/politique-retour",
   privacy: "/politique-confidentialite",
 } as const;
+
+/**
+ * Version de la politique de retour en vigueur. Elle s'applique aux commandes
+ * passées à partir de cette date ; les commandes antérieures restent régies
+ * par la version précédente. Enregistrée avec chaque commande comme preuve
+ * d'acceptation.
+ */
+export const RETURN_POLICY_VERSION = '2026-12-10';
+
+/**
+ * Mention de retour reproduite sur le récapitulatif de commande, la case
+ * d'acceptation et le courriel de confirmation (qui tient lieu de facture).
+ */
+export const RETURN_NOTICE = {
+  fr: "Aucun remboursement pour changement d'idée ou préférence personnelle. Échange ou crédit boutique uniquement dans les sept jours suivant la réception, sous réserve des conditions de retour. Les frais de retour et de réexpédition sont à la charge du client. Les frais d'expédition initiaux ne sont pas remboursables pour les retours de convenance. Les garanties et recours légaux demeurent applicables.",
+  en: 'No refunds for change of mind or personal preference. Exchange or store credit only within seven days of receipt, subject to the return conditions. Return and reshipping costs are the customer’s responsibility. Original shipping costs are non-refundable for change-of-mind returns. Legal warranties and remedies remain applicable.',
+} as const;
